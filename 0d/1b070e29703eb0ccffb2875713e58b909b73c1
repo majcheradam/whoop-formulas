@@ -1,0 +1,26 @@
+docs/METHODS.md
+  s_6e629bf1936c0d::t_53ac4c04dd8762 56-67
+score.py
+  s_6e629bf1936c0d::t_53ac4c04dd8762 66-86
+  s_6e629bf1936c0d::t_346d3e9b731df3 1-65,87-100
+README.md
+  s_6e629bf1936c0d::t_53ac4c04dd8762 44-45,47-49,52-55,61-62,67,75
+CHANGELOG.md
+  s_6e629bf1936c0d::t_53ac4c04dd8762 14-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0d1b070e29703eb0ccffb2875713e58b909b73c1",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
