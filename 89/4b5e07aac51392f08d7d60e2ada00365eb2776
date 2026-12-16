@@ -1,0 +1,37 @@
+docs/need.svg
+  s_6e629bf1936c0d::t_f77f924b3615ee 2-23,25,27,29,31,33,35,37,41
+  s_6e629bf1936c0d::t_6fb6d12e6f849f 1,24,26,28,30,32,34,36,38-40
+docs/recovery.svg
+  s_6e629bf1936c0d::t_f77f924b3615ee 1-68
+docs/strain.svg
+  s_6e629bf1936c0d::t_f77f924b3615ee 1-66
+evaluate.py
+  s_6e629bf1936c0d::t_f77f924b3615ee 213,215,217-222,224-225
+  s_6e629bf1936c0d::t_6fb6d12e6f849f 214,216,223
+README.md
+  s_6e629bf1936c0d::t_0943fd75804f04 27-98,101-105,107-110,112,114,116-119,121-126
+plot.py
+  s_6e629bf1936c0d::t_6fb6d12e6f849f 89
+  s_6e629bf1936c0d::t_f77f924b3615ee 42-88,90
+docs/METHODS.md
+  s_6e629bf1936c0d::t_0943fd75804f04 79,84
+docs/groups.json
+  s_6e629bf1936c0d::t_f77f924b3615ee 1-144,146-151,153-158,160-165,167-172,174-179,181-186,188-193,195-272
+  s_6e629bf1936c0d::t_6fb6d12e6f849f 145,152,159,166,173,180,187,194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "894b5e07aac51392f08d7d60e2ada00365eb2776",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
