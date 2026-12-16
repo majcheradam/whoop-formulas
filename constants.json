@@ -1,0 +1,50 @@
+{
+  "recovery": {
+    "b0": 0.630701,
+    "a_hrv7": 2.959245,
+    "e_hrv7_sq": 5.13287,
+    "d_sp": 0.196624,
+    "f_sp_below_65": 0.197666,
+    "g_trend": -1.217057,
+    "h_hrv30_sq": 3.871758,
+    "i_hrv30_z": 0.512569,
+    "j_consistency": -0.119744,
+    "k_log_spread": -0.62106
+  },
+  "sleep_performance": {
+    "amp": 70.963977,
+    "k": 8.351301,
+    "x0": 0.448588,
+    "w_consistency": 0.191134,
+    "w_efficiency": 0.373415,
+    "offset": -33.75389
+  },
+  "sleep_need": {
+    "base_min": 469.768279,
+    "drift_min_per_day": -0.008665,
+    "strain_a": 9.570884,
+    "strain_b": -0.281572,
+    "strain_c": 0.156237,
+    "base_date": "2025-05-05",
+    "debt_cap_min": 127.8
+  },
+  "strain": {
+    "a": 8.531223,
+    "b": 0.010644,
+    "c": 3.756623,
+    "k": 5.991151,
+    "x0": 0.31265,
+    "hr_max": 194.0,
+    "softness": 0.015
+  },
+  "zones": {
+    "edges": [
+      0.4,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "rest": "mean resting HR of the 28 previous nights"
+  }
+}
