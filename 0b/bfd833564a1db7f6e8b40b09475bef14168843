@@ -1,0 +1,21 @@
+README.md
+  s_6e629bf1936c0d::t_f2b5663ad2ded5 136
+docs/WHAT_MOVES_SCORES.md
+  s_6e629bf1936c0d::t_23960067cb86c1 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0bbfd833564a1db7f6e8b40b09475bef14168843",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
