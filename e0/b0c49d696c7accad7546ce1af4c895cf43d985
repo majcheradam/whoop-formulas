@@ -1,0 +1,43 @@
+.gitignore
+  s_6e629bf1936c0d::t_1e97313c820dc4 1-5
+CHANGELOG.md
+  s_6e629bf1936c0d::t_6726e50879c714 1-64
+README.md
+  s_6e629bf1936c0d::t_b08bece8134dea 1-91
+constants.json
+  s_6e629bf1936c0d::t_d243f68a7f9114 1-50
+evaluate.py
+  s_6e629bf1936c0d::t_bb96bba1fd374c 1-227
+extract.py
+  s_6e629bf1936c0d::t_7aa9f4b24cfb32 1-24
+formulas.py
+  s_6e629bf1936c0d::t_e01cbd1af31173 1-74
+load.py
+  s_6e629bf1936c0d::t_d0bb8d5c47b3c3 1-23
+prep.py
+  s_6e629bf1936c0d::t_effd71ac22f092 1-40
+results.md
+  s_6e629bf1936c0d::t_6b6a893875d574 1-70
+transfer_friend.py
+  s_6e629bf1936c0d::t_a78314343ef981 1-40
+watch_gaps.json
+  s_6e629bf1936c0d::t_7dab59e421355c 1
+watch_gaps.py
+  s_6e629bf1936c0d::t_69d8ed86a555d8 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e0b0c49d696c7accad7546ce1af4c895cf43d985",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
