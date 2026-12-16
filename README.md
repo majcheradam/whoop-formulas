@@ -13,6 +13,8 @@ away from WHOOP's on average, and sleep need was off by more than two hours. Tha
 Then I found [wearable5.0](https://github.com/LeonardSEO/wearable5.0), which showed that WHOOP's secret formulas can be rebuilt from your own
 data. It inspired me to try with nearly two years of mine: 660 days and 387 workouts.
 
+**My devices:** WHOOP MG (WHOOP 4.0 before that) and Apple Watch Ultra 2, which fills in heart rate outside workouts.
+
 <p align="center">
   <img src="docs/distance.svg" width="820" alt="How far each score lands from WHOOP, as a percentage of each scale. Recovery: latest 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Workout strain: 1.1 %, 1.9 %, 8.7 %. Workout zones: 3.2 %, 4.2 %, 70.3 %.">
 </p>

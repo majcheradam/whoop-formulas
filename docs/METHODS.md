@@ -1,6 +1,7 @@
 # Methods and full results
 
-Data: one wearer, 660 cycles and 387 workouts, January 2025 to November 2026. Compared on the same nights with
+Data: one wearer, 660 cycles and 387 workouts, January 2025 to November 2026. Devices: WHOOP MG (WHOOP 4.0 earlier; the
+switch date is not known) and Apple Watch Ultra 2. Compared on the same nights with
 [LeonardSEO/wearable5.0](https://github.com/LeonardSEO/wearable5.0) and [ryanbr/noop](https://github.com/ryanbr/noop) (`2a1de760`, its own Swift code, unchanged).
 
 ## Distance from WHOOP (mean error as % of each score's scale; lower is closer)
