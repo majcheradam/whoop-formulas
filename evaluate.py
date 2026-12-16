@@ -210,6 +210,19 @@ CONST['strain'] = dict(zip(['a', 'b', 'c', 'k', 'x0'], rd(curve_before(np.inf)))
 CONST['zones'] = dict(edges=EDGES.tolist(), rest='mean resting HR of the 28 previous nights')
 json.dump(CONST, open(ROOT + '/constants.json', 'w'), indent=2)
 
+# ================================================================= group averages for the graphs (no single night is written)
+def groups(x, v, edges, pred=None, centre='mean'):
+    q = pd.DataFrame(dict(x=x, y=v, p=np.nan if pred is None else pred)).dropna(subset=['x', 'y']); g = q.groupby(pd.cut(q.x, edges), observed=True)
+    t = g.agg(x=('x', 'mean'), y=('y', centre), lo=('y', lambda k: k.quantile(.25)), hi=('y', lambda k: k.quantile(.75)), p=('p', 'mean'), n=('y', 'size'))
+    return [{k: round(float(z[k]), 2) for k in t if not pd.isna(z[k])} for _, z in t[t.n >= 8].iterrows()]
+pr_, pn_ = rec['NEW, on its own sleep performance'], CONST['sleep_need']; t_ = np.arange(R0, n); wl = np.where(ok)[0]
+load = Hw[wl] @ weight(CONST['strain']['k'], CONST['strain']['x0'])
+json.dump(dict(
+    recovery_hrv=groups((np.exp(B[t_]) - 1) * 100, y[t_], [-60, -20, -12, -6, -2, 2, 6, 12, 20, 80], pr_[t_]),
+    recovery_sleep=groups(r.sp.values[t_], y[t_], [0, 50, 60, 65, 70, 75, 80, 85, 100], pr_[t_]),
+    need_strain=groups(st_, base - pn_['base_min'] - pn_['drift_min_per_day'] * (m.onset - ERA).dt.days.values, [0, 5, 7, 9, 11, 13, 15, 17, 21], centre='median'),
+    workout_load=groups(load, yw[wl], np.r_[-1, np.unique(np.quantile(load, np.arange(.1, 1, .1))), 1e9])), open(ROOT + '/docs/groups.json', 'w'), indent=1)
+
 order = ['Recovery', 'Recovery, last 120 nights', 'Sleep performance', 'Sleep need', 'Day strain', 'Workout strain', 'Workout zones']
 out = ['| Score | Model | n | Mean error | % of scale | Within | Bias |', '|---|---|---:|---:|---:|---:|---:|']
 for sc in order:

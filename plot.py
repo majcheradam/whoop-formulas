@@ -39,3 +39,52 @@ head = [T(24, 36, 'How far each score lands from WHOOP', 20, INK, 600), T(24, 59
 os.makedirs(ROOT + '/docs', exist_ok=True)
 open(ROOT + '/docs/distance.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{HT}" viewBox="0 0 {W} {HT}" role="img" aria-label="Distance from WHOOP. {". ".join(alt)}">\n<rect width="{W}" height="{HT}" rx="10" fill="#ffffff"/>\n<style>text{{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}}</style>\n' + '\n'.join(head + o) + '\n</svg>\n')
 print('. '.join(alt))
+
+
+# ---------------------------------------------------------------- what moves the scores: docs/recovery.svg, docs/strain.svg, docs/need.svg
+import json, math
+G, K = json.load(open(ROOT + '/docs/groups.json')), json.load(open(ROOT + '/constants.json'))
+PW, PH, PT = 300, 210, 112                                    # plot width, height, top
+
+def panel(left, title, xlab, xr, yr, xt, yt, pts=(), lines=(), width=PW):
+    """pts: WHOOP group averages with the middle half of nights as a bar. lines: (points, colour, end label)."""
+    fx = lambda v: left + width * (v - xr[0]) / (xr[1] - xr[0]); fy = lambda v: PT + PH * (1 - (v - yr[0]) / (yr[1] - yr[0])); q = [T(left - 34, PT - 22, title, 13.5, INK, 600)]
+    for v, s in yt: q += [f'<line x1="{left}" y1="{fy(v):.1f}" x2="{left + width}" y2="{fy(v):.1f}" stroke="{GRID}"/>', T(left - 8, fy(v) + 4, s, 12, MUTED, a='end')]
+    for v, s in xt: q.append(T(fx(v), PT + PH + 18, s, 12, MUTED, a='middle'))
+    q.append(T(left + width / 2, PT + PH + 38, xlab, 12, MUTED, a='middle'))
+    for p, c, lab in lines:
+        q.append(f'<polyline points="{" ".join(f"{fx(a):.1f},{fy(b):.1f}" for a, b in p)}" fill="none" stroke="{c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>')
+        if lab: q.append(T(fx(p[-1][0]) + 8, fy(p[-1][1]) + 4, lab, 12.5, INK, 600))
+    for d in pts:
+        if 'lo' in d: q.append(f'<line x1="{fx(d["x"]):.1f}" y1="{fy(d["lo"]):.1f}" x2="{fx(d["x"]):.1f}" y2="{fy(d["hi"]):.1f}" stroke="#b5b5b5" stroke-width="2"/>')
+        q.append(dot(fx(d['x']), fy(d['y']), INK, 5.5))
+    return q
+
+def save(name, title, sub, body, legend, alt, width=W):
+    ly, px, o = PT + PH + 72, 24, []
+    for kind, c, s in legend:
+        o += [f'<line x1="{px}" y1="{ly - 4}" x2="{px + 18}" y2="{ly - 4}" stroke="{c}" stroke-width="3"/>' if kind == 'line' else dot(px + 9, ly - 4, c, 5.5), T(px + 26, ly, s, 12.5)]; px += 50 + 6.6 * len(s)
+    h = ly + 22
+    open(f'{ROOT}/docs/{name}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" viewBox="0 0 {width} {h}" role="img" aria-label="{alt}">\n<rect width="{width}" height="{h}" rx="10" fill="#ffffff"/>\n<style>text{{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}}</style>\n' + '\n'.join([T(24, 36, title, 20, INK, 600), T(24, 59, sub, 13, MUTED)] + body + o) + '\n</svg>\n')
+
+pct = lambda *v: [(i, f'{i} %') for i in v]
+both = [('dot', INK, "WHOOP's real scores, group average (bar: middle half)"), ('line', OURS, 'latest')]
+h_, s_ = G['recovery_hrv'], G['recovery_sleep']
+save('recovery', 'What moves recovery', 'Nights grouped by HRV and by sleep. The formula had not seen the nights it predicts here.',
+     panel(66, 'Recovery by HRV', 'tonight vs 30-night normal', (-30, 34), (0, 100), [(-20, '−20 %'), (0, 'normal'), (20, '+20 %')], pct(0, 50, 100), h_, [([(d['x'], d['p']) for d in h_], OURS, '')])
+     + panel(476, 'Recovery by sleep performance', 'sleep performance', (34, 94), (0, 100), pct(40, 60, 80), pct(0, 50, 100), s_, [([(d['x'], d['p']) for d in s_], OURS, '')]), both,
+     f"Average WHOOP recovery rises from {h_[0]['y']:.0f} % when HRV is far below normal to {h_[-1]['y']:.0f} % when far above, and from {s_[0]['y']:.0f} % at very low sleep performance to about {s_[-3]['y']:.0f} % at 78 %.")
+p = K['strain']; stt = lambda l: p['c'] + p['a'] * math.log1p(p['b'] * l); w_ = G['workout_load']
+eff = [i / 100 for i in range(32, 91)]; rest, mx = 60, 190; bpm = lambda e: rest + e * (mx - rest)
+noop = []
+for e in (.5, .6, .7, .8, .9): v = int(round(e * 10)) - 4; noop += ([(e * 100, 0)] if v == 1 else [(e * 100, v - 1)]) + [(e * 100, v)]
+save('strain', 'What moves strain', 'Left: real workouts in ten groups by effort points. Right: how much one minute counts in each formula.',
+     panel(66, 'Workout strain by effort points', 'effort points in the workout', (0, 150), (0, 15), [(0, '0'), (50, '50'), (100, '100'), (150, '150')], [(0, '0'), (5, '5'), (10, '10'), (15, '15')], w_, [([(i, stt(i)) for i in range(0, 151, 3)], OURS, '')])
+     + panel(476, 'One minute, compared with a minute at 50 %', 'effort (share of heart-rate reserve)', (30, 90), (0, 30), pct(30, 50, 70, 90), [(0, '0×'), (10, '10×'), (20, '20×'), (30, '30×')], (),
+             [([(e * 100, math.exp(.065 * (bpm(e) - bpm(.5))) if bpm(e) >= 94 else 0) for e in eff], WEAR, ''), (noop, NOOP, ''), ([(e * 100, math.exp(p['k'] * (e - .5))) for e in eff], OURS, '')], 280),
+     [('dot', INK, "WHOOP's real scores, group average"), ('line', OURS, 'latest'), ('line', WEAR, 'wearable5.0 as shipped'), ('line', NOOP, 'NOOP')],
+     'Workout strain flattens as effort points add up. One minute at 90 % effort counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP.')
+q_ = K['sleep_need']; nd = G['need_strain']; ex = lambda s: q_['strain_a'] * s ** q_['strain_b'] * math.exp(q_['strain_c'] * s)
+save('need', 'What a hard day does to sleep need', "Extra sleep WHOOP asked for after each day, with baseline, debt and naps taken out.",
+     panel(76, 'Extra sleep need by previous day strain', "previous day's strain", (3, 20), (0, 90), [(i, str(i)) for i in (5, 10, 15, 20)], [(i, f'{i} min') for i in (0, 30, 60, 90)], nd, [([(i / 4, ex(i / 4)) for i in range(16, 78)], OURS, '')], 700), [('dot', INK, "WHOOP's real sleep need, group median (bar: middle half)"), both[1]],
+     f"Extra sleep need rises from about {nd[0]['y']:.0f} minutes after an easy day to about {nd[-1]['y']:.0f} minutes after a strain of {nd[-1]['x']:.0f}.")

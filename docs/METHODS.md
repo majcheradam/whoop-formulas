@@ -76,11 +76,12 @@ mkdir -p cache/me cache/friend
 .venv/bin/python watch_gaps.py data/<NOOP backup>.noopbak
 # NOOP's side: clone both repos, then in wearable5.0/re/noop_scores: NOOP_DIR=<noop clone> swift build -c release
 NOOP_SCORES=<wearable5.0>/re/noop_scores/.build/release/noop-scores .venv/bin/python evaluate.py
-python3 plot.py   # redraws docs/distance.svg from results.md
+python3 plot.py   # redraws the charts from results.md, constants.json and docs/groups.json (group averages of 8 or more)
 ```
 
 ## Caveats
 
+- Matching WHOOP does not show that a score predicts health, performance or lifespan.
 - One wearer. The shapes may carry over; the constants are personal, and nothing here tests them on a second WHOOP wearer.
 - The model shapes were chosen while looking at this same data, so the margins are somewhat optimistic. The last
   recovery term (HRV spread) was found by looking at errors on all scored nights, so the last 120 nights (error 4.2) are no longer a clean test.

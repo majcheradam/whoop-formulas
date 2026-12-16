@@ -24,20 +24,106 @@ Closest to WHOOP on all six scores. Every formula had to predict days it had not
 To be fair to both projects: NOOP has its own scores and doesn't set out to copy WHOOP's, and wearable5.0 was built on a different person's
 data, so the chart shows it refitted to mine.
 
+## The formulas
+
+These are the real formulas with rounded constants. The constants fit me, so yours will differ. The exact ones are in [constants.json](constants.json).
+
+### Recovery
+
+```
+a      = ln(HRV tonight / median HRV of the last 7 nights)
+b      = ln(HRV tonight / median HRV of the last 30 nights)
+spread = standard deviation of ln(HRV) over the last 30 nights
+s      = (sleep performance − 75) / 10
+
+z = 0.63 + 2.96·a + 5.13·a² + 0.51·b/spread + 3.87·b²
+  − 1.22·max(b − a, 0) − 0.62·ln(spread / 0.15)
+  + 0.197·s + 0.198·min(s + 1, 0) − 0.12·(consistency − 60) / 20
+
+recovery = 100 / (1 + e^−z)
+```
+
+**In words:** is tonight's HRV high or low for *you*, how steady has it been, and did you sleep enough? The last line keeps the result between 0 and 100.
+
+**Example:** your normal HRV is 50 ms, your spread is 0.15, and you had 80 % sleep performance and 60 % consistency.
+
+| Tonight | Recovery |
+|---|---:|
+| HRV 55 ms | **81 %** |
+| HRV 42 ms | **47 %** |
+| HRV 55 ms after unstable weeks (spread 0.20) | **76 %** |
+| HRV 55 ms with 50 % sleep performance | **63 %** |
+
+### Strain
+
+```
+effort = (heart rate − resting) / (max − resting)      resting = average of the last 28 nights
+points = sum over minutes of e^(5.99 · (effort − 0.5))      only minutes above about 31 % effort
+strain = 3.76 + 8.53 · ln(1 + 0.0106 · points)
+```
+
+**In words:** harder minutes earn far more points, and each extra point adds a little less strain. Workouts and whole days use the same formula.
+
+**Example:** 45 minutes at 150 bpm, resting 60, max 190. That's 69 % effort and 3.2 points a minute, so 142 points and a strain of **11.6**.
+
+### Sleep need
+
+```
+need = 465 min + 9.57 · strain^−0.28 · e^(0.156 · strain) + debt − naps
+debt = 50 % or 64 % of last night's missing sleep, at most 128 min
+```
+
+**Example:** yesterday's strain was 14 and you slept 80 minutes too little. 465 + 40 + 40 = **545 min, about 9 h**.
+
+### Sleep performance
+
+```
+x = time asleep / sleep need, at most 1
+sleep performance = 71 / (1 + e^(−8.35 · (x − 0.449))) + 0.19 · consistency + 0.37 · efficiency − 33.8
+```
+
+**Example:** 7 h asleep with 8 h needed, 60 % consistency and 90 % efficiency gives **80 %**.
+
+### How they differ from wearable5.0 and NOOP
+
+| | latest | wearable5.0 | NOOP |
+|---|---|---|---|
+| **Recovery** | HRV against your last 7 and 30 nights, HRV stability, sleep | HRV against the average of all your nights, sleep, resting HR | Weighted mix: HRV 55 %, resting HR 20 %, sleep 15 %, breathing 5 %, skin temperature 5 % |
+| **Strain** | Exponential points by effort, then a logarithm | Exponential points by bpm above 94, then a power | 1 to 5 points a minute by zone, from 50 % effort, then a logarithm |
+| **Sleep need** | Baseline + strain + debt − naps | Same structure, other constants | 8 to 9.5 h + 55 % of carried-over debt, no strain |
+| **Sleep performance** | S-curve of sleep against need, consistency, efficiency | Power curve of sleep against need, consistency | Sleep against need 50 %, efficiency 20 %, deep and REM 20 %, consistency 10 % |
+| **Zones** | 40/60/70/80/90 % of reserve, with a moving 28-night resting HR | Same limits, fixed resting HR | 50/60/70/80/90 % of max HR |
+
+Two differences stand out: latest compares HRV with your *recent* nights instead of all of them, and lets your resting heart rate move with you.
+
 ## What moves your scores
 
-**Recovery is mostly HRV, compared with your own normal.** A 50 ms night can be great for you and poor for someone else. Once HRV and sleep
-were in, resting heart rate, breathing rate, skin temperature and blood oxygen added almost nothing.
+The dots are WHOOP's real scores from my data, averaged in groups. The blue line is the formula.
 
-**Stability counts too.** After weeks of HRV swinging up and down, WHOOP scores the same night lower.
+### Recovery: your HRV against your own normal
 
-**Very short sleep costs extra.** Below about 65 % sleep performance, recovery takes an additional hit.
+<p align="center"><img src="docs/recovery.svg" width="820" alt="Two charts. WHOOP recovery averages 36 % when HRV is about 26 % below normal, 69 % at normal and 93 % when about 29 % above. By sleep performance it averages 28 % on very short nights and about 73 % at 80 %."></p>
 
-**Intensity beats minutes.** One minute at 80 % effort counts about as much as six at 50 %. Below roughly 30 %, almost nothing counts.
+- **HRV does most of the work.** About 15 % below my normal, recovery averaged 48 %. About 15 % above, it averaged 87 %.
+- **Sleep helps up to a point.** Recovery climbs until about 75 to 80 % sleep performance, then levels off. On very short nights it averaged 28 %.
+- **Steady HRV helps a little.** With HRV near normal, recovery was about 4 points lower when the last 30 nights had been the least stable.
+- **What barely mattered:** resting heart rate, breathing rate, skin temperature and blood oxygen, once HRV and sleep were in.
 
-**Hard days raise your sleep need.** A strain of 10 adds about 24 minutes. A strain of 17 adds about an hour.
+### Strain: intensity beats minutes
 
-**Your smartwatch misses things.** Reading heart rate only every few minutes loses about 0.4 strain a day.
+<p align="center"><img src="docs/strain.svg" width="820" alt="Two charts. Workout strain flattens as effort points add up, and WHOOP's real workouts sit on the curve. One minute at 90 % effort counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP."></p>
+
+- **One minute at 80 % effort counts like six at 50 %.** At 90 % it counts like eleven.
+- **The projects disagree most here.** NOOP gives hard minutes too little credit to match WHOOP. wearable5.0 as shipped gives them more than my data supports.
+- **Each point is worth less than the last.** That's why 15 to 16 is much harder than 5 to 6.
+- **A smartwatch alone reads low.** Checking heart rate only every few minutes loses about 0.4 strain a day.
+
+### Sleep need: hard days cost sleep
+
+<p align="center"><img src="docs/need.svg" width="820" alt="Extra sleep need rises from about 14 minutes after an easy day to about 23 minutes after a strain of 10 and about 70 minutes after a strain of 18."></p>
+
+- **Easy days barely count.** A strain of 5 adds about 13 minutes, and 10 adds about 24.
+- **Very hard days add up fast.** A strain of 17 adds about an hour, on top of any sleep debt.
 
 ## Try it
 
@@ -53,14 +139,6 @@ You get recovery, sleep and strain for every day NOOP recorded. There's nothing 
 Recovery needs 10 earlier nights to learn your normal.
 
 **Want to see how close it is for you?** Import your WHOOP export into NOOP, back up again, and add `--check`.
-
-## Before you trust it
-
-- **One person.** Nobody knows yet whether this holds for you.
-- **It copies WHOOP, not biology.** A close match says nothing about whether the score predicts health, performance or lifespan.
-- **The constants are tuned to me.** Recovery needs about 90 to 120 nights of your own WHOOP scores to be tuned to you.
-- **The chart uses WHOOP's own nightly HRV and sleep.** `score.py` uses NOOP's instead. Nobody has compared those two on the same nights yet.
-- **The margins are a little optimistic**, because some choices were made on the same data they were tested on.
 
 ## Help test it
 
