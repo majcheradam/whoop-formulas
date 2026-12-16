@@ -53,6 +53,18 @@ A second person's data was also available. It has **no WHOOP scores** (Garmin, p
 `transfer_friend.py` uses it for a sampling test: thinning per-second activities to one sample per 2.5 min moves strain by only 0.14
 on average, but those are activities only; on the wearer's whole days the loss is larger (see above).
 
+## Scoring from a NOOP backup
+
+`score.py` needs only a `.noopbak` file: per-second heart rate, NOOP's nightly HRV and sleep, and (if imported) the WHOOP history as baseline.
+It differs from the evaluation above in four ways:
+
+- HRV, sleep and resting heart rate of new nights are NOOP's, not WHOOP's. There is no night yet with both, so that added error is unknown.
+- NOOP has no WHOOP-style sleep consistency, so the average of the last 30 imported nights is used (80 if there are none).
+- Maximum heart rate is 208 − 0.7 × the age set in NOOP, unless `--hr-max` is given.
+- `--check` uses the final constants. For the wearer they were fitted on, that is in-sample, so it is not a fair test.
+
+The evaluation itself still needs the WHOOP CSV export and Apple Health: the backup has no heart rate from the days WHOOP scored.
+
 ## Reproduce
 
 ```bash

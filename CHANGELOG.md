@@ -11,6 +11,11 @@ Average error against WHOOP, walk-forward, on one wearer. Current numbers for ev
 | Workout strain | 0.23 | **0.23** | – | 0.39 |
 | Workout zones (time in another zone) | 3.2 % | **3.2 %** | – | 4.2 % |
 
+## v6: score straight from a NOOP backup (2026-12-17)
+
+- `score.py` turns a `.noopbak` file into recovery, sleep and strain, with no other input. `--check` compares with imported WHOOP scores.
+- The formulas and their accuracy are unchanged.
+
 ## v5: HRV stability (2026-12-17)
 
 - Recovery 4.63 → 4.34. After weeks of unstable HRV (30-night spread), WHOOP scores lower; the formula now does too.

@@ -41,28 +41,30 @@ were in, resting heart rate, breathing rate, skin temperature and blood oxygen a
 
 ## Try it
 
-No installs, just Python:
+1. In NOOP, go to **Settings → Backup & restore → Export…** and save the `.noopbak` file.
+2. Run:
 
-```python
-from formulas import recovery, strain
-
-my_hrv = [48, 57, 41, 52, 60, 45, 50, 39, 55, 49, 62, 47]          # past nights, ms
-recovery(hrv=55, sleep_perf=85, past_hrv=my_hrv, consistency=70)   # 84 of 100
-strain(hr=[150] * 45, minutes=45, rest=55, hr_max=185)             # 12.9 of 21
+```bash
+git clone https://github.com/majcheradam/whoop-formulas && cd whoop-formulas
+python3 score.py my-backup.noopbak
 ```
 
-The constants fit one person. To tune recovery to yourself, plan on 90 to 120 nights of WHOOP scores. Workout strain needs about 10 workouts.
+You get recovery, sleep and strain for every day NOOP recorded. There's nothing to install, and your data stays on your computer.
+Recovery needs 10 earlier nights to learn your normal.
+
+**Want to see how close it is for you?** Import your WHOOP export into NOOP, back up again, and add `--check`.
 
 ## Before you trust it
 
 - **One person.** Nobody knows yet whether this holds for you.
 - **It copies WHOOP, not biology.** A close match says nothing about whether the score predicts health, performance or lifespan.
-- **It needs good inputs.** Recovery and sleep use WHOOP's own nightly HRV and sleep data.
+- **The constants are tuned to me.** Recovery needs about 90 to 120 nights of your own WHOOP scores to be tuned to you.
+- **The chart uses WHOOP's own nightly HRV and sleep.** `score.py` uses NOOP's instead. Nobody has compared those two on the same nights yet.
 - **The margins are a little optimistic**, because some choices were made on the same data they were tested on.
 
 ## Help test it
 
-Have a WHOOP and a few months of data? Compare the formulas with your own scores and open an issue with your error numbers. Please don't post the raw data.
+Have WHOOP scores in NOOP? Run `python3 score.py my-backup.noopbak --check` and open an issue with the numbers it prints. Please don't post the backup itself.
 A second wearer is the most useful thing this project could get.
 
 ## Go deeper
@@ -70,5 +72,6 @@ A second wearer is the most useful thing this project could get.
 - [Methods and full results](docs/METHODS.md): the data, every comparison, how to reproduce it
 - [Changelog](CHANGELOG.md): what worked, by how much, and what didn't
 - [formulas.py](formulas.py): all the formulas in one short file
+- [score.py](score.py): reads the NOOP backup
 
 <sub>Independent research. Not affiliated with WHOOP. Not a medical device and not medical advice.</sub>
