@@ -140,10 +140,25 @@ Recovery needs 10 earlier nights to learn your normal.
 
 **Want to see how close it is for you?** Import your WHOOP export into NOOP, back up again, and add `--check`.
 
-## Help test it
+## Contribute
 
-Have WHOOP scores in NOOP? Run `python3 score.py my-backup.noopbak --check` and open an issue with the numbers it prints. Please don't post the backup itself.
-A second wearer is the most useful thing this project could get.
+So far this is built on one person's data. Yours can show whether the formulas work for other people too. Sharing is completely voluntary.
+
+**1. Export any of these.** A WHOOP export helps most, and WHOOP plus NOOP from the same days is ideal.
+
+| Export | How to get it | Delete before sharing |
+|---|---|---|
+| **WHOOP** | WHOOP app → **More → App Settings → Data Export → Create Export**. WHOOP emails you a link. | `journal_entries.csv` (your private journal answers) |
+| **NOOP** | **Settings → Backup & restore → Export…** gives you a `.noopbak` file. | Nothing to delete, but it can include your age, weight and journal answers |
+| **Apple Health** | iPhone **Health** app → your profile picture → **Export All Health Data** | The `workout-routes` folder (GPS maps), `electrocardiograms` and `export_cda.xml` |
+
+**2. Make it anonymous.** Remove your name from file and folder names. Apple Health's `export.xml` can still contain your date of birth and device names such as "Anna's Apple Watch".
+
+**3. Send a link.** Upload it to Google Drive or Dropbox, share it only with **adammajcher20@gmail.com**, and email the link there. Please don't attach health data to a GitHub issue, because issues are public.
+
+Your files will only be used to test and improve these formulas, and won't be published. Only combined results, such as average errors, will be. Email any time to have your data deleted. Please share only your own data, and only if you're 18 or older.
+
+**Don't want to share data?** Run `python3 score.py my-backup.noopbak --check` and open an issue with the numbers it prints.
 
 ## Go deeper
 
