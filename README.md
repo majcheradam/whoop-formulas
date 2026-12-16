@@ -26,75 +26,64 @@ data, so the chart shows it refitted to mine.
 
 ## The formulas
 
-These are the real formulas with rounded constants. The constants fit me, so yours will differ. The exact ones are in [constants.json](constants.json).
-
 ### Recovery
 
-```
-a      = ln(HRV tonight / median HRV of the last 7 nights)
-b      = ln(HRV tonight / median HRV of the last 30 nights)
-spread = standard deviation of ln(HRV) over the last 30 nights
-s      = (sleep performance − 75) / 10
+Is tonight's HRV high or low *for you*, how steady has it been, and did you sleep enough?
 
-z = 0.63 + 2.96·a + 5.13·a² + 0.51·b/spread + 3.87·b²
-  − 1.22·max(b − a, 0) − 0.62·ln(spread / 0.15)
-  + 0.197·s + 0.198·min(s + 1, 0) − 0.12·(consistency − 60) / 20
+$$\text{recovery} = \frac{100}{1 + e^{-(0.63 + H + S)}}$$
 
-recovery = 100 / (1 + e^−z)
-```
+$$H = 2.96a + 5.13a^2 + 3.87b^2 + 0.51\frac{b}{\sigma} - 1.22\max(b - a, 0) - 0.62\ln\frac{\sigma}{0.15}$$
 
-**In words:** is tonight's HRV high or low for *you*, how steady has it been, and did you sleep enough? The last line keeps the result between 0 and 100.
+$$S = 0.197s + 0.198\min(s + 1, 0) - 0.006(c - 60)$$
 
-**Example:** your normal HRV is 50 ms, your spread is 0.15, and you had 80 % sleep performance and 60 % consistency.
+- $a$ and $b$: the natural log of tonight's HRV divided by your 7-night and 30-night median
+- $\sigma$: how much your HRV varied over the last 30 nights (standard deviation of its natural log)
+- $s$: (sleep performance − 75) / 10, and $c$: sleep consistency
 
-| Tonight | Recovery |
-|---|---:|
-| HRV 55 ms | **81 %** |
-| HRV 42 ms | **47 %** |
-| HRV 55 ms after unstable weeks (spread 0.20) | **76 %** |
-| HRV 55 ms with 50 % sleep performance | **63 %** |
+**Example:** with a normal HRV of 50 ms and decent sleep, a 55 ms night gives **about 80 %** and a 42 ms night gives **about 47 %**.
 
 ### Strain
 
-```
-effort = (heart rate − resting) / (max − resting)      resting = average of the last 28 nights
-points = sum over minutes of e^(5.99 · (effort − 0.5))      only minutes above about 31 % effort
-strain = 3.76 + 8.53 · ln(1 + 0.0106 · points)
-```
+Hard minutes earn far more points than easy ones, and each extra point adds a little less strain.
 
-**In words:** harder minutes earn far more points, and each extra point adds a little less strain. Workouts and whole days use the same formula.
+$$\text{points} = \sum_{\text{minutes}} e^{5.99(x - 0.5)} \qquad x = \frac{\text{heart rate} - \text{resting}}{\text{max} - \text{resting}}$$
 
-**Example:** 45 minutes at 150 bpm, resting 60, max 190. That's 69 % effort and 3.2 points a minute, so 142 points and a strain of **11.6**.
+$$\text{strain} = 3.76 + 8.53\ln(1 + 0.0106 \cdot \text{points})$$
+
+Only minutes with $x$ above 0.31 count. Resting is your 28-night average.
+
+**Example:** 45 minutes at 150 bpm, with resting 60 and max 190, gives **11.6**.
 
 ### Sleep need
 
-```
-need = 465 min + 9.57 · strain^−0.28 · e^(0.156 · strain) + debt − naps
-debt = 50 % or 64 % of last night's missing sleep, at most 128 min
-```
+Your baseline, plus extra for a hard day and for sleep you missed.
 
-**Example:** yesterday's strain was 14 and you slept 80 minutes too little. 465 + 40 + 40 = **545 min, about 9 h**.
+$$\text{need} = 465 + 9.57 \cdot \text{strain}^{-0.28} \cdot e^{0.156 \cdot \text{strain}} + \text{debt} - \text{naps}$$
+
+Everything is in minutes. Debt is 50 or 64 % of last night's missing sleep, up to 128 minutes.
+
+**Example:** after a strain of 14 and 80 minutes of missed sleep, you need **about 9 hours**.
 
 ### Sleep performance
 
-```
-x = time asleep / sleep need, at most 1
-sleep performance = 71 / (1 + e^(−8.35 · (x − 0.449))) + 0.19 · consistency + 0.37 · efficiency − 33.8
-```
+Mostly how much of your sleep need you got.
 
-**Example:** 7 h asleep with 8 h needed, 60 % consistency and 90 % efficiency gives **80 %**.
+$$\text{sleep performance} = \frac{71}{1 + e^{-8.35(r - 0.449)}} + 0.19c + 0.37f - 33.8$$
 
-### How they differ from wearable5.0 and NOOP
+Here $r$ is time asleep / sleep need (at most 1), $c$ is consistency and $f$ is efficiency.
+
+**Example:** 7 of 8 hours, with 60 % consistency and 90 % efficiency, gives **80 %**.
+
+### Compared with wearable5.0 and NOOP
 
 | | latest | wearable5.0 | NOOP |
 |---|---|---|---|
-| **Recovery** | HRV against your last 7 and 30 nights, HRV stability, sleep | HRV against the average of all your nights, sleep, resting HR | Weighted mix: HRV 55 %, resting HR 20 %, sleep 15 %, breathing 5 %, skin temperature 5 % |
-| **Strain** | Exponential points by effort, then a logarithm | Exponential points by bpm above 94, then a power | 1 to 5 points a minute by zone, from 50 % effort, then a logarithm |
-| **Sleep need** | Baseline + strain + debt − naps | Same structure, other constants | 8 to 9.5 h + 55 % of carried-over debt, no strain |
-| **Sleep performance** | S-curve of sleep against need, consistency, efficiency | Power curve of sleep against need, consistency | Sleep against need 50 %, efficiency 20 %, deep and REM 20 %, consistency 10 % |
-| **Zones** | 40/60/70/80/90 % of reserve, with a moving 28-night resting HR | Same limits, fixed resting HR | 50/60/70/80/90 % of max HR |
+| **Recovery** | HRV vs your recent nights, sleep | HRV vs all your nights, sleep, resting HR | Fixed mix of 5 signals, HRV 55 % |
+| **Strain** | Points by effort | Points by bpm | 1 to 5 points by zone |
+| **Sleep need** | Includes yesterday's strain | Includes yesterday's strain | No strain |
+| **Sleep performance** | Sleep, consistency, efficiency | Sleep, consistency | Also deep and REM sleep |
 
-Two differences stand out: latest compares HRV with your *recent* nights instead of all of them, and lets your resting heart rate move with you.
+The numbers are tuned to me and rounded. The exact ones are in [constants.json](constants.json).
 
 ## Try it
 
