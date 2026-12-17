@@ -16,7 +16,7 @@ ROWS = [('Recovery', 'points of 100', 'latest, on its own', 'wearable5.0 REC-L r
         ('Day strain', 'of the 0–21 scale', 'latest, heart rate only', 'wearable5.0 DS-E refit', 'NOOP Effort'),
         ('Activity strain', 'of the 0–21 scale', 'latest', 'wearable5.0 DS-E refit', 'NOOP Effort'),
         ('HR zones', 'of workout time in another zone', 'latest', 'wearable5.0 ZR-1 refit', 'NOOP')]
-INK, MUTED, GRID, OURS, WEAR, NOOP = '#1f2328', '#59636e', '#e6e8eb', '#1a7f37', '#0969da', '#cf222e'
+INK, MUTED, GRID, OURS, WEAR, NOOP = '#1f2328', '#59636e', '#e6e8eb', '#0969da', '#1a7f37', '#cf222e'
 REPO = 'majcheradam/whoop-formulas'
 W, X0, X1, TOP, H, MAX = 820, 230, 760, 122, 58, 15
 BOT = TOP + H * len(ROWS) - 24; HT = BOT + 84
@@ -36,12 +36,12 @@ for i, (name, unit, *models) in enumerate(ROWS):
     o += [T(24, y - 2, name, 14, INK, 600), T(24, y + 15, unit, 11.5, MUTED), f'<line x1="{X0}" y1="{y}" x2="{x(vc):.1f}" y2="{y}" stroke="{NOOP}" stroke-width="2" stroke-opacity="0.35"/>']
     o += [dot(x(vc), y, NOOP), dot(x(vb), y, WEAR), dot(x(va), y, OURS)]
     if vc > MAX: o.append(f'<path d="M{X1 + 9},{y - 6} l9,6 l-9,6 z" fill="{NOOP}"/>')
-    o += [label(vc, y - 12, NOOP, f'NOOP {vc:g} %{raw(rc)}'), label(vb, y - 12, WEAR, f'wearable5.0 {vb:g} %{raw(rb)}'), label(va, y + 24, OURS, f'{va:g} %{raw(ra)}')]
+    o += [label(vc, y - 12, NOOP, f'{vc:g} %{raw(rc)}'), label(vb, y - 12, WEAR, f'{vb:g} %{raw(rb)}'), label(va, y + 24, OURS, f'whoop-formulas {va:g} %{raw(ra)}')]
     alt.append(f'{name}: {REPO} {va:g} %, wearable5.0 refit {vb:g} %, NOOP {vc:g} %')
 o += [f'<line x1="{X0}" y1="84" x2="{X0}" y2="{BOT}" stroke="{INK}" stroke-width="3"/>', T(X0, 78, 'WHOOP', 12, INK, 600, 'middle')]
 ly = BOT + 64
-for px, c, s in ((24, OURS, REPO), (236, WEAR, 'wearable5.0, refit to my data'), (450, NOOP, "NOOP's own scorers")): o += [dot(px + 7, ly - 4, c), T(px + 20, ly, s, 12.5)]
-o += [f'<line x1="622" y1="{ly - 10}" x2="622" y2="{ly + 2}" stroke="{INK}" stroke-width="3"/>', T(632, ly, 'WHOOP, the reference', 12.5)]
+for px, c, s in ((24, OURS, REPO), (258, WEAR, 'wearable5.0'), (396, NOOP, 'NOOP')): o += [dot(px + 7, ly - 4, c), T(px + 20, ly, s, 12.5)]
+o += [f'<line x1="502" y1="{ly - 10}" x2="502" y2="{ly + 2}" stroke="{INK}" stroke-width="3"/>', T(512, ly, 'WHOOP, the reference', 12.5)]
 head = [T(24, 36, 'How far each score lands from WHOOP', 20, INK, 600), T(24, 59, "WHOOP is the zero line. Mean error on the same nights, cycles and workouts, as % of each score's scale.", 13, MUTED)]
 os.makedirs(ROOT + '/docs', exist_ok=True)
 open(ROOT + '/docs/distance.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{HT}" viewBox="0 0 {W} {HT}" role="img" aria-label="Mean error against WHOOP, which is the zero line. {". ".join(alt)}">\n<rect width="{W}" height="{HT}" rx="10" fill="#ffffff"/>\n<style>text{{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}}</style>\n' + '\n'.join(head + o) + '\n</svg>\n')
