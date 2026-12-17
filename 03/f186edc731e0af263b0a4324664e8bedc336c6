@@ -1,0 +1,19 @@
+README.md
+  s_6e629bf1936c0d::t_6d404600a73241 30,36,38-43,45,47,51-57,59,63,65-69,71,73,77,79,81-84,86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "03f186edc731e0af263b0a4324664e8bedc336c6",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
