@@ -33,57 +33,48 @@ Every term, such as sleep consistency or intensity, is defined in the [glossary]
 
 $$\text{recovery} = \frac{100}{1 + e^{-(0.63 + H + S)}}$$
 
-| Part | Formula |
-|---|---|
-| HRV | $H = 2.96a + 5.13a^2 + 3.87b^2 + 0.51\frac{b}{v} - 1.22\max(b - a, 0) - 0.62\ln\frac{v}{0.15}$ |
-| Sleep | $S = 0.197p + 0.198\min(p + 1, 0) - 0.006(\text{sleep consistency} - 60)$ |
-| HRV against the last 7 nights | $a = \ln\frac{\text{HRV tonight}}{\text{median HRV of the last 7 nights}}$ |
-| HRV against the last 30 nights | $b = \ln\frac{\text{HRV tonight}}{\text{median HRV of the last 30 nights}}$ |
-| HRV variability | $v = \text{standard deviation of } \ln(\text{HRV}) \text{ over the last 30 nights}$ |
-| Sleep performance | $p = \frac{\text{sleep performance} - 75}{10}$ |
+$$H = 2.96a + 5.13a^2 + 3.87b^2 + 0.51\frac{b}{v} - 1.22\max(b - a, 0) - 0.62\ln\frac{v}{0.15}$$
 
-**Example:** both medians are 50 ms, $v$ = 0.15, sleep performance 80 %, sleep consistency 60 %. HRV of 55 ms gives **80 %**, 50 ms gives **67 %** and 45 ms gives **54 %**.
+$$S = 0.197p + 0.198\min(p + 1, 0) - 0.006(c - 60)$$
+
+- $a$ and $b$: the natural log of tonight's HRV divided by the median HRV of the last 7 nights ($a$) and the last 30 nights ($b$)
+- $v$: HRV variability, the standard deviation of ln(HRV) over the last 30 nights
+- $p$: (sleep performance − 75) / 10
+- $c$: sleep consistency, in %
+
+**Example:** both medians are 50 ms, $v$ is 0.15, sleep performance is 80 % and sleep consistency is 60 %. HRV of 55 ms gives **80 %**, 50 ms gives **67 %** and 45 ms gives **54 %**.
 
 ### Strain
 
 $$\text{strain} = 3.76 + 8.53\ln(1 + 0.0106 \cdot \text{load})$$
 
-| Part | Formula |
-|---|---|
-| Cardiovascular load | $\text{load} = \sum_{\text{minutes}} e^{5.99(x - 0.5)}$, only minutes with $x \gt 0.31$ |
-| Intensity | $x = \frac{\text{heart rate} - \text{resting}}{\text{maximum} - \text{resting}}$ |
-| Resting heart rate | $\text{resting} = \text{mean of the last 28 nights}$ |
+$$\text{load} = \sum_{\text{minutes}} e^{5.99(x - 0.5)} \qquad x = \frac{\text{heart rate} - \text{resting}}{\text{maximum} - \text{resting}}$$
 
-The same formula gives activity strain for a workout and day strain for a cycle.
+- $x$: intensity. Only minutes above 0.31 count
+- Load: cardiovascular load of the workout (for activity strain) or the cycle (for day strain)
+- Resting: mean resting heart rate of the last 28 nights
 
 **Example:** 45 minutes at 150 bpm, with resting 60 and maximum 190, gives **11.6**.
 
 ### Sleep need
 
-$$\text{sleep need} = 465 + D + \text{debt} - \text{naps}$$
+$$\text{sleep need} = 465 + 9.57 \cdot d^{-0.28} \cdot e^{0.156d} + \text{debt} - \text{naps}$$
 
-| Part (in minutes) | Formula |
-|---|---|
-| Day strain | $D = 9.57 \cdot \text{strain}^{-0.28} \cdot e^{0.156 \cdot \text{strain}}$ |
-| Sleep debt | $\text{debt} = k \cdot (\text{sleep need} - \text{asleep duration})$ of last night, from 0 to 127.8 |
-| Share of missed sleep | $k = \frac{9}{14}$ if last night's sleep performance was above 74 %, else $k = \frac{1}{2}$ |
-
-The rule for $k$ is my best guess and is right on about 75 % of nights.
+- Everything is in minutes, except $d$: day strain of the cycle that just ended
+- Debt: last night's sleep need minus asleep duration, times 9/14 if last night's sleep performance was above 74 %, otherwise times 1/2. At most 127.8. This rule is right on about 75 % of nights
+- Naps: minutes asleep in naps since last night's sleep
 
 **Example:** day strain 14, and 80 minutes of missed sleep with 70 % sleep performance: 465 + 40 + 40 = **545 minutes (9 h 5 min)**.
 
 ### Sleep performance
 
-$$\text{sleep performance} = \frac{71}{1 + e^{-8.35(r - 0.449)}} + 0.19 \cdot \text{consistency} + 0.37 \cdot \text{efficiency} - 33.8$$
+$$\text{sleep performance} = \frac{71}{1 + e^{-8.35(r - 0.449)}} + 0.19c + 0.37f - 33.8$$
 
-| Part | Formula |
-|---|---|
-| Share of sleep need met | $r = \min\left(\frac{\text{asleep duration}}{\text{sleep need}}, 1\right)$ |
-| Sleep efficiency (%) | $\text{efficiency} = 100 \cdot \frac{\text{asleep duration}}{\text{time in bed}}$ |
+- $r$: asleep duration / sleep need, at most 1
+- $c$: sleep consistency, in %
+- $f$: sleep efficiency, in %
 
-Consistency is WHOOP's own sleep consistency score, in %.
-
-**Example:** 420 minutes asleep with 480 needed, 60 % consistency and 90 % efficiency, gives **80 %**.
+**Example:** 420 minutes asleep with 480 needed, 60 % sleep consistency and 90 % sleep efficiency, gives **80 %**.
 
 The constants above are rounded and fitted to my data, so yours will differ. The exact ones are in [constants.json](constants.json).
 
