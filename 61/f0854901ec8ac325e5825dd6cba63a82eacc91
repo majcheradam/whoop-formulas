@@ -1,0 +1,37 @@
+LICENSE
+  s_6e629bf1936c0d::t_ef83260add9bbc 1-21
+docs/METHODS.md
+  s_6e629bf1936c0d::t_ef83260add9bbc 21,23-26,81,85-86
+plot.py
+  s_6e629bf1936c0d::t_ef83260add9bbc 19,35,37-43,48
+docs/distance.svg
+  s_6e629bf1936c0d::t_ef83260add9bbc 1,5,67,70
+README.md
+  s_6e629bf1936c0d::t_ef83260add9bbc 19,23-24,26-27,115,150
+results.md
+  s_6e629bf1936c0d::t_ef83260add9bbc 43,75
+CHANGELOG.md
+  s_6e629bf1936c0d::t_ef83260add9bbc 3-4,7,12,17-26,57
+NOTICE
+  s_6e629bf1936c0d::t_e858f695b7775f 1-3
+score.py
+  s_6e629bf1936c0d::t_ef83260add9bbc 6,10,13,17-20,33,35-41,54,71-76,87-88,98-100,108
+evaluate.py
+  s_6e629bf1936c0d::t_ef83260add9bbc 4-5,201
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "61f0854901ec8ac325e5825dd6cba63a82eacc91",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "unknown"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
