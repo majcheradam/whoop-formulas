@@ -1,6 +1,6 @@
 # What moves your scores
 
-Black dots are averages of WHOOP's real scores, from my data. Blue lines are the formulas in this repo. Terms are defined in the
+Black dots are averages of WHOOP's real scores, from my data. Green lines are the formulas in this repo. Terms are defined in the
 [glossary](../GLOSSARY.md). These graphs show what goes together in one person's data, not what causes what.
 
 ## Recovery: tonight's HRV against your last 30 nights
