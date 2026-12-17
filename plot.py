@@ -13,6 +13,7 @@ def get(score, start): return next(v for (s, m), v in R.items() if s == score an
 ROWS = [('Recovery', 'points of 100', 'latest, on its own', 'wearable5.0 REC-L refit', 'NOOP Charge (app path'),
         ('Sleep performance', 'points of 100', 'latest, on its own', 'wearable5.0 SP-C2 refit', 'NOOP Rest'),
         ('Sleep need', "of WHOOP's mean need (8.4 h)", 'latest', 'wearable5.0', 'NOOP'),
+        ('Sleep debt', "of WHOOP's maximum (128 min)", 'latest', 'wearable5.0', 'NOOP'),
         ('Day strain', 'of the 0–21 scale', 'latest, heart rate only', 'wearable5.0 DS-E refit', 'NOOP Effort'),
         ('Activity strain', 'of the 0–21 scale', 'latest', 'wearable5.0 DS-E refit', 'NOOP Effort'),
         ('HR zones', 'of workout time in another zone', 'latest', 'wearable5.0 ZR-1 refit', 'NOOP')]

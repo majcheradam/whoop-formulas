@@ -7,13 +7,14 @@ switch date is not known) and Apple Watch Ultra 2. Compared on the same nights w
 ## Mean error against WHOOP
 
 Mean absolute error, as % of each score's scale: 0-100 for recovery and sleep performance, 0-21 for strain, WHOOP's mean sleep need (8.4 h) for sleep
-need, and the share of workout time put in the wrong zone for zones. Lower is closer. *latest* is this repo; *n* is the number of nights, cycles or workouts scored.
+need, WHOOP's maximum of 127.8 min for sleep debt (WHOOP charged none on 56 % of nights, which makes it easier to match), and the share of workout time put in the wrong zone for zones. Lower is closer. *latest* is this repo; *n* is the number of nights, cycles or workouts scored.
 
 | Score | latest | wearable5.0 as shipped | wearable5.0 refit to the wearer | NOOP | n |
 |---|---:|---:|---:|---:|---:|
 | Recovery | **4.3 %** | 11.9 % | 9.8 % | 13.2 % | 388 |
 | Sleep performance | **1.6 %** | 4.3 % | 2.1 % | 9.1 % | 404 |
 | Sleep need (of 8.4 h) | **0.6 %** (3.2 min) | n/a | 1.1 % (5.5 min) | 26.1 % (131 min) | 404 |
+| Sleep debt (of 127.8 min, WHOOP's maximum) | **1.6 %** (2.0 min) | n/a | 2.4 % (3.1 min) | 30.5 % (39 min) | 404 |
 | Day strain, heart rate only | **5.3 %** (1.10) | 7.0 % (1.48) | 6.8 % (1.43) | 22.5 % (4.72) | 227 |
 | Day strain, also using WHOOP's average HR and HR zones | **4.2 %** (0.89) | | | | 227 |
 | Activity strain (WHOOP's own HR) | **1.1 %** (0.23) | 5.3 % (1.11) | 1.9 % (0.39) | 8.7 % (1.83) | 195 |

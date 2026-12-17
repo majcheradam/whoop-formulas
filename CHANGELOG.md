@@ -3,7 +3,7 @@
 Mean error against WHOOP's own scores, on one wearer. Walk-forward: every prediction comes from a formula fitted only on earlier data.
 [results.md](results.md) has every variant. Versions are `YY.MDD.n`: year, month and day, number of the release that day.
 
-| Score | 26.1216.1 (first) | 26.1217.5 (now) | Error reduced by | wearable5.0 refit to the wearer |
+| Score | 26.1216.1 (first) | 26.1217.6 (now) | Error reduced by | wearable5.0 refit to the wearer |
 |---|---:|---:|---:|---:|
 | Recovery (points of 100) | 5.38 | **4.34** | 19 % | 9.76 |
 | Sleep performance (points of 100) | 1.88 | **1.58** | 16 % | 2.13 |
@@ -11,6 +11,12 @@ Mean error against WHOOP's own scores, on one wearer. Walk-forward: every predic
 | Day strain, heart rate only (points of 21) | 1.23 | **1.10** | 10 % | 1.43 |
 | Activity strain (points of 21) | 0.23 | **0.23** | – | 0.39 |
 | HR zones (share of time in the wrong zone) | 3.2 % | **3.2 %** | – | 4.2 % |
+
+## 26.1217.6: sleep debt measured on its own
+
+- New comparison: sleep debt error is 2.0 min, against 3.1 for wearable5.0 and 39.0 for NOOP. It was already part of sleep need.
+- README has separate formulas for sleep debt and HR zones.
+- The formulas, constant values and other errors are unchanged.
 
 ## 26.1217.5: WHOOP's own words
 

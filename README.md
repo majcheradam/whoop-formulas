@@ -16,10 +16,10 @@ data. It inspired me to try with mine: 660 cycles (WHOOP's days, from one sleep 
 **My devices:** WHOOP MG (WHOOP 4.0 before that) and Apple Watch Ultra 2. Heart rate comes from WHOOP during workouts and from the watch the rest of the cycle.
 
 <p align="center">
-  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: whoop-formulas 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, 70.3 %.">
+  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: whoop-formulas 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Sleep debt: 1.6 %, 2.4 %, 30.5 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, 70.3 %.">
 </p>
 
-**whoop-formulas** (this repo) has the smallest average error on all six scores. Each is measured on 195 to 404 nights, cycles or workouts, and the
+**whoop-formulas** (this repo) has the smallest average error on all seven scores. Each is measured on 195 to 404 nights, cycles or workouts, and the
 fitted formulas only ever saw data from before the one they predict.
 
 To be fair to both projects: NOOP has its own scores and doesn't set out to copy WHOOP's, and wearable5.0 was built on a different person's
@@ -56,15 +56,33 @@ $$\text{load} = \sum_{\text{minutes}} e^{5.99(x - 0.5)} \qquad x = \frac{\text{h
 
 **Example:** 45 minutes at 150 bpm, with resting 60 and maximum 190, gives **11.6**.
 
+### HR zones
+
+$$\text{zone starts at} = \text{resting} + z \cdot (\text{maximum} - \text{resting})$$
+
+- $z$: 0.4, 0.6, 0.7, 0.8 and 0.9 for zones 1 to 5
+- Resting: mean resting heart rate of the last 28 nights
+
+**Example:** with resting 60 and maximum 190, the zones start at **112, 138, 151, 164 and 177 bpm**.
+
 ### Sleep need
 
 $$\text{sleep need} = 465 + 9.57 \cdot d^{-0.28} \cdot e^{0.156d} + \text{debt} - \text{naps}$$
 
 - Everything is in minutes, except $d$: day strain of the cycle that just ended
-- Debt: last night's sleep need minus asleep duration, times 9/14 if last night's sleep performance was above 74 %, otherwise times 1/2. At most 127.8. This rule is right on about 75 % of nights
+- Debt: sleep debt, from the next formula
 - Naps: minutes asleep in naps since last night's sleep
 
 **Example:** day strain 14, and 80 minutes of missed sleep with 70 % sleep performance: 465 + 40 + 40 = **545 minutes (9 h 5 min)**.
+
+### Sleep debt
+
+$$\text{debt} = k \cdot (\text{last night's sleep need} - \text{last night's asleep duration})$$
+
+- In minutes, from 0 to 127.8
+- $k$: 9/14 if last night's sleep performance was above 74 %, otherwise 1/2. This rule is right on about 75 % of nights
+
+**Example:** you needed 480 minutes and slept 400, with 70 % sleep performance: 1/2 · 80 = **40 minutes**.
 
 ### Sleep performance
 

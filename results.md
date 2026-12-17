@@ -22,6 +22,9 @@
 | Sleep need | latest: drifting baseline, refit strain term, SP > 74 debt switch | 404 | 3.21 min | 0.6 % | 95 % (±15) | -0.29 |
 | Sleep need | wearable5.0 (baseline refit; as-shipped baseline is personal) | 404 | 5.52 min | 1.1 % | 92 % (±15) | +1.45 |
 | Sleep need | NOOP | 404 | 131.28 min | 26.1 % | 0 % (±15) | +131.28 |
+| Sleep debt | latest: SP > 74 switch, on its own sleep need | 404 | 2.04 min | 1.6 % | 96 % (±15) | +0.23 |
+| Sleep debt | wearable5.0: REM switch, on its own sleep need | 404 | 3.11 min | 2.4 % | 94 % (±15) | -0.26 |
+| Sleep debt | NOOP | 404 | 39.01 min | 30.5 % | 37 % (±15) | +34.92 |
 | Day strain | latest + WHOOP's average HR and HR zones from the export | 227 | 0.89 | 4.2 % | 23 % (±0.3) | -0.32 |
 | Day strain | latest, heart rate only: workout curve + Apple Watch gap correction | 227 | 1.10 | 5.3 % | 18 % (±0.3) | -0.45 |
 | Day strain | heart rate only, no gap correction, curve fitted on workouts and days | 227 | 1.23 | 5.9 % | 18 % (±0.3) | -0.77 |
@@ -56,15 +59,17 @@ Paired bootstrap, 95 % interval of (error of the other formula − error of late
 - Sleep performance vs NOOP Rest: +7.05 to +8.04
 - Sleep need vs wearable5.0 (baseline refit; as-shipped baseline is personal): +1.64 to +3.15
 - Sleep need vs NOOP: +121.22 to +135.30
+- Sleep debt vs wearable5.0: REM switch, on its own sleep need: +0.44 to +1.81
+- Sleep debt vs NOOP: +31.93 to +42.63
 - Day strain vs heart rate only, no gap correction, curve fitted on workouts and days: +0.07 to +0.19
 - Day strain vs heart rate only, no gap correction, curve fitted on workouts alone: +0.07 to +0.22
 - Day strain vs wearable5.0 DS-E as shipped: +0.19 to +0.55
 - Day strain vs wearable5.0 DS-E refit: +0.21 to +0.48
-- Day strain vs NOOP Effort: +3.17 to +4.08
-- Day strain vs NOOP Effort + linear recalibration to the wearer: +0.60 to +1.01
-- Activity strain vs wearable5.0 DS-E as shipped: +0.72 to +1.09
+- Day strain vs NOOP Effort: +3.18 to +4.06
+- Day strain vs NOOP Effort + linear recalibration to the wearer: +0.59 to +1.00
+- Activity strain vs wearable5.0 DS-E as shipped: +0.72 to +1.10
 - Activity strain vs wearable5.0 DS-E refit: +0.10 to +0.23
-- Activity strain vs NOOP Effort: +1.36 to +1.84
-- HR zones vs wearable5.0 ZR-1 as shipped (rest 57, max 189): +10.59 to +14.77
-- HR zones vs wearable5.0 ZR-1 refit: +0.18 to +1.73
-- HR zones vs NOOP: +63.04 to +70.63
+- Activity strain vs NOOP Effort: +1.36 to +1.85
+- HR zones vs wearable5.0 ZR-1 as shipped (rest 57, max 189): +10.60 to +14.79
+- HR zones vs wearable5.0 ZR-1 refit: +0.17 to +1.70
+- HR zones vs NOOP: +63.04 to +70.71

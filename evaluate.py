@@ -127,17 +127,20 @@ y_need, y_sp = m.need.values.astype(float), m.sp.values.astype(float)
 repo_sn = lambda x: 25995.162137 * x ** .728090984 * np.exp(.167421361 * x) / 60000
 parts = lambda p, t: p[0] + p[1] * day[t] + p[2] * st_[t] ** p[3] * np.exp(p[4] * st_[t])
 def chain(b, factor):
-    need = np.zeros(nm); need[0] = m.need[0]
+    need, owed = np.zeros(nm), np.full(nm, np.nan); need[0] = m.need[0]
     for i in range(1, nm):
         debt = 0 if m.need_prev[i] == 0 else max(0, min(127.8, math.floor(factor(i - 1) * (need[i - 1] - m.asleep[i - 1]))))
-        need[i] = b[i] + debt - m.nap_min[i]
-    return need
+        need[i] = b[i] + debt - m.nap_min[i]; owed[i] = debt
+    return need, owed
 pw = walk(lambda p, t: p[0] + repo_sn(st_[t]), base, [460.], S0, 2); pw[:S0] = base[:S0]
 pn = walk(parts, base, [470, 0, 9, -.3, .16], S0, 2); pn[:S0] = base[:S0]
-need_w = chain(pw, lambda i: 9 / 14 if m.rem[i] > 6_800_000 / 60000 else .5); need_n = chain(pn, lambda i: 9 / 14 if m.sp[i] > 74 else .5)
+need_w, debt_w = chain(pw, lambda i: 9 / 14 if m.rem[i] > 6_800_000 / 60000 else .5); need_n, debt_n = chain(pn, lambda i: 9 / 14 if m.sp[i] > 74 else .5)
 NS = y_need[S0:].mean()
 add('Sleep need', 'latest: drifting baseline, refit strain term, SP > 74 debt switch', (need_n - y_need)[S0:], 15, NS, ' min')
 add('Sleep need', 'wearable5.0 (baseline refit; as-shipped baseline is personal)', (need_w - y_need)[S0:], 15, NS, ' min')
+y_debt, DS_ = m.debt.values.astype(float), 127.8              # sleep debt is scored as a share of WHOOP's maximum
+add('Sleep debt', 'latest: SP > 74 switch, on its own sleep need', (debt_n - y_debt)[S0:], 15, DS_, ' min')
+add('Sleep debt', 'wearable5.0: REM switch, on its own sleep need', (debt_w - y_debt)[S0:], 15, DS_, ' min')
 C, E = m.cons.fillna(80).replace(0, 80).values, m.eff.values
 def sp_new(X): return lambda p, t: p[0] / (1 + np.exp(-p[1] * (np.minimum(X[t], 1) - p[2]))) + p[3] * C[t] + p[4] * E[t] + p[5]
 def sp_c2(X): return lambda p, t: p[0] - p[1] * np.clip(X[t], .35, None) ** -np.clip(p[2], 0, 8) + p[3] * (C[t] - 80)
@@ -190,6 +193,8 @@ if binary:
     v = at(q['chargeOwnRest'], r.onset); rec['NOOP Charge (app path, own Rest)'] = v
     v0 = np.nan_to_num(v, nan=np.nanmedian(v)); rec['NOOP Charge + linear recalibration to the wearer'] = walk(lambda p, t: p[0] + p[1] * v0[t], y, [0, 1.], R0, 5, 10); rec["NOOP Charge on WHOOP's sleep performance"] = at(q['charge'], r.onset)
     add('Sleep need', 'NOOP', (at(q['needMin'], m.onset) - y_need)[S0:], 15, NS, ' min')
+    owed = [None if a is None else a - 60 * h for a, h in zip(q['needMin'], q['needHours'])]
+    add('Sleep debt', 'NOOP', (at(owed, m.onset) - y_debt)[S0:], 15, DS_, ' min')
     add('Sleep performance', 'NOOP Rest', (at(q['rest'], m.onset) - y_sp)[S0:], 2, 100)
     wz = run(workouts=[dict(hr=[[int(6 * j), int(round(v))] for j, v in enumerate(wk.hr[i])], maxHR=wk.mx[i]) for i in wi])['zones']
     add('HR zones', 'NOOP', [zerr(np.array(z) / sum(z) * 100, Zc[i]) for z, i in zip(wz, wi)], 5, 100, ' %')
@@ -226,14 +231,14 @@ json.dump(dict(
     need_strain=groups(st_, base - pn_['baseline_min'] - pn_['baseline_drift_min_per_day'] * (m.onset - ERA).dt.days.values, [0, 5, 7, 9, 11, 13, 15, 17, 21], centre='median'),
     workout_load=groups(load, yw[wl], np.r_[-1, np.unique(np.quantile(load, np.arange(.1, 1, .1))), 1e9])), open(ROOT + '/docs/groups.json', 'w'), indent=1)
 
-order = ['Recovery', 'Recovery, last 120 nights', 'Sleep performance', 'Sleep need', 'Day strain', 'Activity strain', 'HR zones']
+order = ['Recovery', 'Recovery, last 120 nights', 'Sleep performance', 'Sleep need', 'Sleep debt', 'Day strain', 'Activity strain', 'HR zones']
 out = ['| Score | Model | n | Mean error | % of scale | Within | Bias |', '|---|---|---:|---:|---:|---:|---:|']
 for sc in order:
     for x in sorted((x for x in ROWS if x[0] == sc), key=lambda x: x[3]):
         out.append(f'| {sc} | {x[1]} | {x[2]} | {x[3]:.2f}{x[8]} | {x[4]:.1f} % | {x[5]:.0f} % (±{x[6]:g}) | {x[7]:+.2f} |')
 rng = np.random.default_rng(0); out += ['', 'Paired bootstrap, 95 % interval of (error of the other formula − error of latest); above 0 means latest is closer:', '']
 for sc, new in (('Recovery', 'latest, on its own sleep performance'), ('Recovery, last 120 nights', 'latest, on its own sleep performance'), ('Sleep performance', 'latest, on its own sleep need'),
-                ('Sleep need', 'latest: drifting baseline, refit strain term, SP > 74 debt switch'), ('Day strain', 'latest, heart rate only: workout curve + Apple Watch gap correction'),
+                ('Sleep need', 'latest: drifting baseline, refit strain term, SP > 74 debt switch'), ('Sleep debt', 'latest: SP > 74 switch, on its own sleep need'), ('Day strain', 'latest, heart rate only: workout curve + Apple Watch gap correction'),
                 ('Activity strain', 'latest: floor + a ln(1 + b x cardiovascular load)'), ('HR zones', 'latest: 40/60/70/80/90 % of reserve, rest = 28-night mean')):
     for (s2, nme), e in RAW.items():
         if s2 == sc and not nme.startswith('latest'):
