@@ -1,0 +1,30 @@
+docs/need.svg
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 4-20,22,24,26,28,30,32,34,36-40
+docs/strain.svg
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 4-20,22,24,26,28,30,32,34,36,38,40-66
+plot.py
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 15,19,21-23,26-30,32-45,47
+  s_6e629bf1936c0d::t_bbbd6d07c0c6f3 91
+docs/distance.svg
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 1-2,4-80
+docs/recovery.svg
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 4-17,19,21,23,25,27,29,31,33,35-47,49,51,53,55,57,59,61,63-67
+docs/WHAT_MOVES_SCORES.md
+  s_6e629bf1936c0d::t_5df6605bdb3ff3 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a395a45b10e4b8cd9c33cc80d7e8d4b2d4bc5d5b",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "unknown"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
