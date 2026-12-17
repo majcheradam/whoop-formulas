@@ -2,7 +2,7 @@
 
 1. Sampling: score the friend's per-second Garmin activities, then score them again thinned to one sample per 2.5 min, the rate the Apple
    Watch gives at rest. The gap is error caused only by sparse heart rate.
-2. Plausibility: day strain on the friend's whole days with the friend's own resting and maximum HR.
+2. Plausibility: day strain on the friend's full days of data with the friend's own resting and maximum HR.
     pip install fitdecode; python extract.py data/<friend's export>/export.xml cache/friend; python transfer_friend.py
 """
 import glob, sys

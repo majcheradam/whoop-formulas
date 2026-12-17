@@ -1,7 +1,7 @@
 """What the Apple Watch's sparse heart rate misses between samples, learned from per-second strap HR in a NOOP backup.
 
 Full strap days are thinned to the sampling times of real Apple Watch days, interpolated again, and compared with the original.
-Writes watch_gaps.json: 25 quantiles of (true - interpolated), as a share of heart-rate reserve, per distance to the nearest sample
+Writes watch_gaps.json: 25 quantiles of (true - interpolated), as a share of heart rate reserve, per distance to the nearest sample
 and per heart-rate level. No WHOOP score is used.
     python watch_gaps.py data/<backup>.noopbak
 """

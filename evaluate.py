@@ -35,7 +35,7 @@ wk_all = pd.read_pickle(CACHE + 'me/workouts.pkl'); wk = wk_all[wk_all['cov'].be
 Zc = np.c_[100 - wk[['z1', 'z2', 'z3', 'z4', 'z5']].sum(axis=1), wk[['z1', 'z2', 'z3', 'z4', 'z5']]].astype(float)
 EDGES = np.array([.4, .6, .7, .8, .9])
 
-# ================================================================= workout zones, and the maximum HR they imply
+# ================================================================= HR zones, and the maximum HR they imply
 def zones(hr, rest, mx):
     return np.bincount(((hr[:, None] - rest) / (mx - rest) >= EDGES).sum(1), minlength=6) / len(hr) * 100
 zerr = lambda p, q: np.abs(p - q).sum() / 2
@@ -47,14 +47,14 @@ def hrmax_before(t):
     return float(GRID[Zt[i].mean(0).argmin()]) if len(i) >= 5 else 190.
 wk['mx'] = [hrmax_before(t) for t in wk.a]; days['mx'] = [hrmax_before(t) for t in days.a]
 W0 = 60; wi = np.arange(W0, len(wk))
-add('Workout zones', 'latest: 40/60/70/80/90 % of reserve, rest = 28-night mean', [zerr(zones(wk.hr[i], wk.rest28[i], wk.mx[i]), Zc[i]) for i in wi], 5, 100, ' %')
-add('Workout zones', 'wearable5.0 ZR-1 as shipped (rest 57, max 189)', [zerr(zones(wk.hr[i], 57, 189), Zc[i]) for i in wi], 5, 100, ' %')
+add('HR zones', 'latest: 40/60/70/80/90 % of reserve, rest = 28-night mean', [zerr(zones(wk.hr[i], wk.rest28[i], wk.mx[i]), Zc[i]) for i in wi], 5, 100, ' %')
+add('HR zones', 'wearable5.0 ZR-1 as shipped (rest 57, max 189)', [zerr(zones(wk.hr[i], 57, 189), Zc[i]) for i in wi], 5, 100, ' %')
 RG = np.arange(54, 72); Zr = np.array([[[zerr(zones(h, r, m), z) for m in GRID] for r in RG] for h, z in zip(wk.hr, Zc)])
 def zr1(i):
     a, b = np.unravel_index(Zr[:i].mean(0).argmin(), Zr.shape[1:]); return Zr[i, a, b]
-add('Workout zones', 'wearable5.0 ZR-1 refit', [zr1(i) for i in wi], 5, 100, ' %')
+add('HR zones', 'wearable5.0 ZR-1 refit', [zr1(i) for i in wi], 5, 100, ' %')
 
-# ================================================================= strain: one curve for workouts and whole days
+# ================================================================= strain: one curve for activity strain and day strain
 BINS = np.arange(-.3, 1.12, .01); MID = (BINS[1:] + BINS[:-1]) / 2
 def hist(hr, rest, mx, minutes):
     x = hr[~np.isnan(hr)]; return np.histogram(np.clip((x - rest) / (mx - rest), -.29, 1.1), BINS)[0] / len(x) * minutes
@@ -70,9 +70,9 @@ DS = [.78115, .40855, .065]
 mw = [minute(h.astype(float), 10) for h in wk.hr]; md = [minute(h.astype(float), 6) for h in days.hr]
 pr = np.full(len(wk), np.nan)
 for a in range(W0, len(wk), STEP): i = np.arange(a, min(a + STEP, len(wk))); pr[i] = cw(curve_before(wk.a[a]), i)
-add('Workout strain', 'latest: c + a ln(1 + b load)', (pr - yw)[W0:], .3, 21)
-add('Workout strain', 'wearable5.0 DS-E as shipped', [ds(DS, mw[i]) - yw[i] for i in wi], .3, 21)
-f = lambda p, t: np.array([ds(p, mw[i]) for i in t]); add('Workout strain', 'wearable5.0 DS-E refit', (walk(f, yw, DS, W0, .2) - yw)[W0:], .3, 21)
+add('Activity strain', 'latest: floor + a ln(1 + b x cardiovascular load)', (pr - yw)[W0:], .3, 21)
+add('Activity strain', 'wearable5.0 DS-E as shipped', [ds(DS, mw[i]) - yw[i] for i in wi], .3, 21)
+f = lambda p, t: np.array([ds(p, mw[i]) for i in t]); add('Activity strain', 'wearable5.0 DS-E refit', (walk(f, yw, DS, W0, .2) - yw)[W0:], .3, 21)
 
 yd = days.strain.values; nd = len(days)
 D0 = int(np.searchsorted(days.a.values, wk.b.values[W0 - 1]))       # day strain is scored once 60 workouts exist to fit the curve on
@@ -111,7 +111,7 @@ for a in range(D0, nd, STEP):
 add('Day strain', 'latest, heart rate only: workout curve + Apple Watch gap correction', (day['g'] - yd)[D0:], .3, 21)
 add('Day strain', 'heart rate only, no gap correction, curve fitted on workouts and days', (day['j'] - yd)[D0:], .3, 21)
 add('Day strain', 'heart rate only, no gap correction, curve fitted on workouts alone', (day['w'] - yd)[D0:], .3, 21)
-add('Day strain', "latest + WHOOP's average HR and workout zones from the export", (day['s'] - yd)[D0:], .3, 21)
+add('Day strain', "latest + WHOOP's average HR and HR zones from the export", (day['s'] - yd)[D0:], .3, 21)
 add('Day strain', 'wearable5.0 DS-E as shipped', [ds(DS, m) - y for m, y in zip(md[D0:], yd[D0:])], .3, 21)
 f = lambda p, t: np.array([ds(p, md[i]) for i in t]); add('Day strain', 'wearable5.0 DS-E refit', (walk(f, yd, DS, D0, .5) - yd)[D0:], .3, 21)
 
@@ -192,10 +192,10 @@ if binary:
     add('Sleep need', 'NOOP', (at(q['needMin'], m.onset) - y_need)[S0:], 15, NS, ' min')
     add('Sleep performance', 'NOOP Rest', (at(q['rest'], m.onset) - y_sp)[S0:], 2, 100)
     wz = run(workouts=[dict(hr=[[int(6 * j), int(round(v))] for j, v in enumerate(wk.hr[i])], maxHR=wk.mx[i]) for i in wi])['zones']
-    add('Workout zones', 'NOOP', [zerr(np.array(z) / sum(z) * 100, Zc[i]) for z, i in zip(wz, wi)], 5, 100, ' %')
+    add('HR zones', 'NOOP', [zerr(np.array(z) / sum(z) * 100, Zc[i]) for z, i in zip(wz, wi)], 5, 100, ' %')
     cyc = lambda hr, g, rest, mx: dict(hr=[[int(g * j), int(round(float(v)))] for j, v in enumerate(hr) if not np.isnan(v)], restingHR=float(rest), maxHR=float(mx))
     e = [np.nan if v is None else v * .21 for v in run(cycles=[cyc(wk.hr[i].astype(float), 6, wk.rest28[i], wk.mx[i]) for i in range(len(wk))])['effort']]
-    add('Workout strain', 'NOOP Effort', (np.array(e) - yw)[W0:], .3, 21)
+    add('Activity strain', 'NOOP Effort', (np.array(e) - yw)[W0:], .3, 21)
     e = []
     for a in range(0, nd, 40):
         e += run(cycles=[cyc(days.hr[i], 10, days.rhr[i] if pd.notna(days.rhr[i]) else days.rest28[i], days.mx[i]) for i in range(a, min(a + 40, nd))])['effort']
@@ -209,7 +209,7 @@ al = np.arange(nm); rd = lambda v: [round(float(x), 6) for x in v]
 CONST['recovery'] = dict(zip(['intercept', 'hrv_vs_7_nights', 'hrv_vs_7_nights_squared', 'sleep_performance', 'sleep_performance_below_65', 'median_7_below_median_30', 'hrv_vs_30_nights_squared', 'hrv_vs_30_nights_over_variability', 'sleep_consistency', 'log_hrv_variability'], rd(rec_fit(r.sp.values.astype(float), np.where(r.start >= ERA)[0]))))
 CONST['sleep_performance'] = dict(zip(['amplitude', 'steepness', 'midpoint', 'per_consistency_point', 'per_efficiency_point', 'offset'], rd(fit(sp_new(xt), y_sp, SP0, al, 2))))
 CONST['sleep_need'] = dict(zip(['baseline_min', 'baseline_drift_min_per_day', 'strain_factor', 'strain_power', 'strain_exponent'], rd(fit(parts, base, [470, 0, 9, -.3, .16], al, 2))), baseline_date=str(ERA.date()), debt_cap_min=127.8)
-CONST['strain'] = dict(zip(['log_factor', 'points_factor', 'floor', 'steepness', 'threshold'], rd(curve_before(np.inf))), hr_max=hrmax_before(np.inf), threshold_softness=.015)
+CONST['strain'] = dict(zip(['log_factor', 'load_factor', 'floor', 'steepness', 'threshold'], rd(curve_before(np.inf))), hr_max=hrmax_before(np.inf), threshold_softness=.015)
 CONST['zones'] = dict(edges=EDGES.tolist(), rest='mean resting HR of the 28 previous nights')
 json.dump(CONST, open(ROOT + '/constants.json', 'w'), indent=2)
 
@@ -226,7 +226,7 @@ json.dump(dict(
     need_strain=groups(st_, base - pn_['baseline_min'] - pn_['baseline_drift_min_per_day'] * (m.onset - ERA).dt.days.values, [0, 5, 7, 9, 11, 13, 15, 17, 21], centre='median'),
     workout_load=groups(load, yw[wl], np.r_[-1, np.unique(np.quantile(load, np.arange(.1, 1, .1))), 1e9])), open(ROOT + '/docs/groups.json', 'w'), indent=1)
 
-order = ['Recovery', 'Recovery, last 120 nights', 'Sleep performance', 'Sleep need', 'Day strain', 'Workout strain', 'Workout zones']
+order = ['Recovery', 'Recovery, last 120 nights', 'Sleep performance', 'Sleep need', 'Day strain', 'Activity strain', 'HR zones']
 out = ['| Score | Model | n | Mean error | % of scale | Within | Bias |', '|---|---|---:|---:|---:|---:|---:|']
 for sc in order:
     for x in sorted((x for x in ROWS if x[0] == sc), key=lambda x: x[3]):
@@ -234,7 +234,7 @@ for sc in order:
 rng = np.random.default_rng(0); out += ['', 'Paired bootstrap, 95 % interval of (error of the other formula − error of latest); above 0 means latest is closer:', '']
 for sc, new in (('Recovery', 'latest, on its own sleep performance'), ('Recovery, last 120 nights', 'latest, on its own sleep performance'), ('Sleep performance', 'latest, on its own sleep need'),
                 ('Sleep need', 'latest: drifting baseline, refit strain term, SP > 74 debt switch'), ('Day strain', 'latest, heart rate only: workout curve + Apple Watch gap correction'),
-                ('Workout strain', 'latest: c + a ln(1 + b load)'), ('Workout zones', 'latest: 40/60/70/80/90 % of reserve, rest = 28-night mean')):
+                ('Activity strain', 'latest: floor + a ln(1 + b x cardiovascular load)'), ('HR zones', 'latest: 40/60/70/80/90 % of reserve, rest = 28-night mean')):
     for (s2, nme), e in RAW.items():
         if s2 == sc and not nme.startswith('latest'):
             d_ = e - RAW[sc, new]; d_ = d_[~np.isnan(d_)]

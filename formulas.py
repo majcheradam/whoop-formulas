@@ -1,13 +1,13 @@
-"""Formulas that approximate five WHOOP scores: recovery, sleep performance, sleep need, strain and workout zones.
+"""Formulas that approximate five WHOOP scores: recovery, sleep performance, sleep need, strain (day and activity) and HR zones.
 
 Standard library only. The constants are in constants.json, written by evaluate.py and fitted on one wearer.
 results.md has the error against WHOOP on data each formula had not been fitted on.
 
-Terms, as used in every function:
+Terms, as used in every function (GLOSSARY.md has them all; they are WHOOP's own words where WHOOP has one):
   HRV                nightly RMSSD in ms, as WHOOP reports it
   resting HR         WHOOP's nightly resting heart rate in bpm
-  main sleep         the longest sleep of a night; every other sleep is a nap
-  asleep             light + deep + REM minutes, without time awake in bed
+  main sleep         the sleep WHOOP (or the wearer, correcting WHOOP) marks as the night's sleep; naps are marked as naps
+  asleep duration    light + deep + REM minutes, without time awake in bed
   sleep performance  WHOOP's 0-100 % sleep score
   sleep consistency  WHOOP's 0-100 % score for how similar bed and wake times are over 4 days
   sleep efficiency   share of the time in bed spent asleep, in %
@@ -85,7 +85,7 @@ def sleep_need(onset: date, prev_day_strain: float, debt_min: float, nap_asleep_
 
 
 def reserve(hr: float, rest: float, hr_max: float = None) -> float:
-    """Effort as a share of heart-rate reserve: 0 at resting heart rate, 1 at maximum.
+    """Intensity: share of heart rate reserve, 0 at resting heart rate and 1 at maximum.
 
     rest    mean resting HR of the 28 nights before, bpm
     hr_max  maximum heart rate, bpm; default is the fitted wearer's
@@ -94,23 +94,23 @@ def reserve(hr: float, rest: float, hr_max: float = None) -> float:
 
 
 def strain(hr: list, minutes: float, rest: float, hr_max: float = None) -> float:
-    """Strain, 0-21, of a workout or of a whole cycle: both use the same curve. Muscular load is not modelled.
+    """Activity strain of a workout or day strain of a cycle, 0-21: both use the same curve. Muscular load is not modelled.
 
     hr       evenly spaced heart-rate samples, bpm, covering the whole of `minutes`
     minutes  length of the workout or cycle
     rest, hr_max  as in reserve()
     """
-    k, points = K['strain'], 0.0
+    k, load = K['strain'], 0.0
     for h in hr:
         x = max(-0.29, min(1.1, reserve(h, rest, hr_max)))
         counts = 1 / (1 + math.exp(-max(-50, min(50, (x - k['threshold']) / k['threshold_softness']))))   # about 0 below the threshold, 1 above
-        points += math.exp(k['steepness'] * (x - 0.5)) * counts      # effort points per minute: 1 at 50 % of reserve
-    points *= minutes / len(hr)
-    return max(0.0, min(21.0, k['floor'] + k['log_factor'] * math.log1p(k['points_factor'] * points)))
+        load += math.exp(k['steepness'] * (x - 0.5)) * counts      # cardiovascular load per minute: 1 at 50 % intensity
+    load *= minutes / len(hr)
+    return max(0.0, min(21.0, k['floor'] + k['log_factor'] * math.log1p(k['load_factor'] * load)))
 
 
 def workout_zones(hr: list, rest: float, hr_max: float = None) -> list:
-    """Percent of samples below zone 1 and in WHOOP zones 1-5. The zones start at 40/60/70/80/90 % of heart-rate reserve."""
+    """Percent of samples below zone 1 and in WHOOP's HR zones 1-5. The zones start at 40/60/70/80/90 % of heart rate reserve."""
     z = [0] * 6
     for h in hr:
         z[sum(reserve(h, rest, hr_max) >= e for e in K['zones']['edges'])] += 100 / len(hr)
@@ -121,5 +121,5 @@ if __name__ == '__main__':
     print('recovery', round(recovery(55, 85, [48, 50, 47, 52, 49, 51, 50] * 5), 1), '%')
     print('sleep performance', round(sleep_performance(450, 500, 60, 92), 1), '%')
     d = sleep_debt(510, 420, 70); print('sleep debt', d, 'min | sleep need', round(sleep_need(date(2026, 12, 1), 12.0, d), 1), 'min')
-    print('strain: day at 65 bpm', round(strain([65] * 1440, 1440, 63), 1), '| same day with 60 min at 160 bpm', round(strain([65] * 1380 + [160] * 60, 1440, 63), 1))
+    print('strain: 24 h at 65 bpm', round(strain([65] * 1440, 1440, 63), 1), '| with 60 min of it at 160 bpm', round(strain([65] * 1380 + [160] * 60, 1440, 63), 1))
     print('percent below zone 1 and in zones 1-5, 100 to 189 bpm ramp', [round(v) for v in workout_zones(list(range(100, 190)), 63)])

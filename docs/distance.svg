@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="538" viewBox="0 0 820 538" role="img" aria-label="Distance from WHOOP. Recovery: latest 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: latest 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: latest 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Day strain: latest 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Workout strain: latest 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. Workout zones: latest 3.2 %, wearable5.0 refit 4.2 %, NOOP 70.3 %">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="538" viewBox="0 0 820 538" role="img" aria-label="Mean error against WHOOP. Recovery: latest 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: latest 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: latest 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Day strain: latest 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Activity strain: latest 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. HR zones: latest 3.2 %, wearable5.0 refit 4.2 %, NOOP 70.3 %">
 <rect width="820" height="538" rx="10" fill="#ffffff"/>
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
-<text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#191919" text-anchor="start">How far each score lands from WHOOP</text>
-<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#666666" text-anchor="start">Average miss on the same nights and workouts, as % of each scale. Closer to the line is better.</text>
+<text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#191919" text-anchor="start">Mean error against WHOOP</text>
+<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#666666" text-anchor="start">Same nights, cycles and workouts for every formula, as % of each scale. Closer to the line is better.</text>
 <line x1="216.0" y1="98" x2="216.0" y2="464" stroke="#191919" stroke-width="2"/>
 <text x="216.0" y="482.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">0 %</text>
 <line x1="392.0" y1="98" x2="392.0" y2="464" stroke="#e6e6e6" stroke-width="1"/>
@@ -48,7 +48,7 @@
 <text x="455.4" y="298.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">6.8 %</text>
 <circle cx="402.6" cy="312.0" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="402.6" y="335.0" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">5.3 %</text>
-<text x="24.0" y="371.0" font-size="14" font-weight="600" fill="#191919" text-anchor="start">Workout strain</text>
+<text x="24.0" y="371.0" font-size="14" font-weight="600" fill="#191919" text-anchor="start">Activity strain</text>
 <text x="24.0" y="388.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">of the 0–21 scale</text>
 <line x1="254.7" y1="372" x2="522.2" y2="372" stroke="#d0d0d0" stroke-width="2"/>
 <circle cx="522.2" cy="372.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
@@ -57,8 +57,8 @@
 <text x="282.9" y="358.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="middle">1.9 %</text>
 <circle cx="254.7" cy="372.0" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="254.7" y="395.0" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">1.1 %</text>
-<text x="24.0" y="431.0" font-size="14" font-weight="600" fill="#191919" text-anchor="start">Workout zones</text>
-<text x="24.0" y="448.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">of time in another zone</text>
+<text x="24.0" y="431.0" font-size="14" font-weight="600" fill="#191919" text-anchor="start">HR zones</text>
+<text x="24.0" y="448.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">of workout time in another zone</text>
 <line x1="328.6" y1="432" x2="744.0" y2="432" stroke="#d0d0d0" stroke-width="2"/>
 <path d="M740.0,424 l14,8 l-14,8 z" fill="#f47230"/>
 <text x="754.0" y="418.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="end">70.3 %</text>

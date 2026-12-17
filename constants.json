@@ -30,7 +30,7 @@
   },
   "strain": {
     "log_factor": 8.531223,
-    "points_factor": 0.010644,
+    "load_factor": 0.010644,
     "floor": 3.756623,
     "steepness": 5.991151,
     "threshold": 0.31265,

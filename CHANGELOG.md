@@ -3,14 +3,20 @@
 Mean error against WHOOP's own scores, on one wearer. Walk-forward: every prediction comes from a formula fitted only on earlier data.
 [results.md](results.md) has every variant. Versions are `YY.MDD.n`: year, month and day, number of the release that day.
 
-| Score | 26.1216.1 (first) | 26.1217.4 (now) | Error reduced by | wearable5.0 refit to the wearer |
+| Score | 26.1216.1 (first) | 26.1217.5 (now) | Error reduced by | wearable5.0 refit to the wearer |
 |---|---:|---:|---:|---:|
 | Recovery (points of 100) | 5.38 | **4.34** | 19 % | 9.76 |
 | Sleep performance (points of 100) | 1.88 | **1.58** | 16 % | 2.13 |
 | Sleep need (minutes) | 6.5 | **3.2** | 50 % | 5.5 |
 | Day strain, heart rate only (points of 21) | 1.23 | **1.10** | 10 % | 1.43 |
-| Workout strain (points of 21) | 0.23 | **0.23** | – | 0.39 |
-| Workout zones (share of time in the wrong zone) | 3.2 % | **3.2 %** | – | 4.2 % |
+| Activity strain (points of 21) | 0.23 | **0.23** | – | 0.39 |
+| HR zones (share of time in the wrong zone) | 3.2 % | **3.2 %** | – | 4.2 % |
+
+## 26.1217.5: WHOOP's own words
+
+- Terms now follow WHOOP's: cycle, activity strain, HR zones, intensity, cardiovascular load, asleep duration. [GLOSSARY.md](GLOSSARY.md) defines them.
+- Corrected: the main sleep is the one WHOOP or the wearer marks as such, not always the longest.
+- The formulas, constant values and errors are unchanged.
 
 ## 26.1217.4: exact definitions
 
@@ -31,7 +37,7 @@ Mean error against WHOOP's own scores, on one wearer. Walk-forward: every predic
 
 - Day strain 1.23 → 1.10. Per-second strap heart rate from a NOOP backup showed what the watch misses between readings
   (`watch_gaps.py`); that is now added back.
-- The strain curve is now fitted on workouts only and never sees a day score.
+- The strain curve is now fitted on workouts only and never sees a day strain.
 
 ## 26.1216.3: four new recovery terms
 
@@ -52,8 +58,8 @@ Recovery 5.11 → 4.63 (last 120 nights: 5.16 → 4.70).
 
 ## 26.1216.1: first full comparison
 
-- Workout zones use the mean resting heart rate of the 28 nights before: 3.2 % error, against 4.2 % for wearable5.0 refit.
-- Strain uses one logarithmic curve for workouts and whole days: error 0.23 on workouts, against 0.39 for wearable5.0 refit.
+- HR zones use the mean resting heart rate of the 28 nights before: 3.2 % error, against 4.2 % for wearable5.0 refit.
+- Strain uses one logarithmic curve for activity strain and day strain: error 0.23 on workouts, against 0.39 for wearable5.0 refit.
 - Recovery has an extra penalty when sleep performance is below 65 %: 6.2 → about 5.6 on the nights used for development.
 
 ## Tried, not kept
@@ -69,7 +75,7 @@ Recovery 5.11 → 4.63 (last 120 nights: 5.16 → 4.70).
 
 ## How sure
 
-- **Most solid:** zones and workout strain, which use WHOOP's own heart rate.
+- **Most solid:** HR zones and activity strain, which use WHOOP's own heart rate.
 - **Good:** the recovery terms of 26.1216.3, chosen without the last 120 nights and confirmed on them.
 - **Less certain:** 26.1217.1 and 26.1217.2 were chosen on the same days they are measured on, so the real gains may be a bit smaller.
 - **Unknown:** whether any of this carries over to another wearer.

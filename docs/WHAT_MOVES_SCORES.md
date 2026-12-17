@@ -1,7 +1,7 @@
 # What moves your scores
 
 Black dots are averages of WHOOP's real scores, from my data. Blue lines are the formulas in this repo. Terms are defined in the
-[README](../README.md#the-formulas). These graphs show what goes together in one person's data, not what causes what.
+[glossary](../GLOSSARY.md). These graphs show what goes together in one person's data, not what causes what.
 
 ## Recovery: tonight's HRV against your last 30 nights
 
@@ -14,16 +14,16 @@ Black dots are averages of WHOOP's real scores, from my data. Blue lines are the
 
 ## Strain: minutes at high heart rate
 
-<p align="center"><img src="strain.svg" width="820" alt="Two charts. Left: WHOOP's workout strain rises quickly with the first effort points and then flattens. Right: one minute at 90 % of heart-rate reserve counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP."></p>
+<p align="center"><img src="strain.svg" width="820" alt="Two charts. Left: WHOOP's activity strain rises quickly with the first cardiovascular load and then flattens. Right: one minute at 90 % intensity counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP."></p>
 
-Effort is the share of heart-rate reserve: (heart rate − resting) / (maximum − resting).
+Intensity is the share of heart rate reserve: (heart rate − resting) / (maximum − resting).
 
-- **One minute at 80 % effort earns as many points as six minutes at 50 %.** At 90 % it earns as many as eleven.
+- **One minute at 80 % intensity adds as much cardiovascular load as six minutes at 50 %.** At 90 % it adds as much as eleven.
 - **The formulas weigh hard minutes differently.** With resting 60 and maximum 190 bpm, a minute at 90 % counts 29 times a minute at 50 % in wearable5.0 as shipped, and 5 times in NOOP.
-- **Each extra effort point adds less strain.** Going from strain 15 to 16 takes about three times as many points as going from 5 to 6.
+- **The higher the strain, the harder it is to raise.** Going from strain 15 to 16 takes about three times as much load as going from 5 to 6.
 - **The Apple Watch measures too rarely at rest.** On 11 full days of per-second strap data, keeping only the moments the watch would have measured lowered day strain by 0.39 on average.
 
-## Sleep need: the strain of the day before
+## Sleep need: day strain of the cycle before
 
 <p align="center"><img src="need.svg" width="820" alt="Extra sleep need by day strain: about 14 minutes at strain 4.6, 23 minutes at strain 10 and 70 minutes at strain 18."></p>
 

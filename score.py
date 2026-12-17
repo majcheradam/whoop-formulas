@@ -1,13 +1,13 @@
 """Scores every night and day NOOP recorded, from a NOOP backup (.noopbak). Standard library only, nothing leaves your computer.
 
-    python3 score.py my-backup.noopbak            recovery, sleep performance, time asleep, sleep need, day strain
+    python3 score.py my-backup.noopbak            recovery, sleep performance, asleep duration, sleep need, day strain
     python3 score.py my-backup.noopbak --check    mean error of recovery and sleep performance against the WHOOP scores
                                                   you imported into NOOP
     --hr-max 185                                  your maximum heart rate (default: 208 - 0.7 x the age set in NOOP)
 
 Inputs: heart rate, HRV, resting heart rate and sleep come from NOOP. Earlier WHOOP nights you imported only serve as history.
 Sleep consistency is not in NOOP, so every night uses the mean of your last 30 imported WHOOP nights (80 % if there are none).
-Where the day before is unknown, its strain counts as 9 and sleep debt as 0.
+Where the cycle before is unknown, its strain counts as 9 and sleep debt as 0.
 """
 import argparse, json, os, sqlite3, tempfile, zipfile
 from datetime import datetime, timedelta
@@ -58,7 +58,7 @@ def score(whoop, sleeps, hr, hr_max):
     out, prev = [], None
     for i, s in enumerate(main):
         end = main[i + 1][0] if i + 1 < len(main) else (hr[-1][0] * 10 if hr else s[1])
-        near = prev and s[0] - prev['end'] < 36 * 3600        # the day before is known
+        near = prev and s[0] - prev['end'] < 36 * 3600        # the cycle before is known
         nap = sum(asleep(n) for n in sleeps if near and prev['end'] <= n[0] < s[0])
         need = sleep_need(local(s[0]).date(), prev['strain'] if near and prev['strain'] else 9, sleep_debt(prev['need'], prev['asleep'], prev['sleep']) if near else 0, nap)
         sp = sleep_performance(asleep(s), need, consistency, s[2] * 100)
