@@ -25,6 +25,15 @@ minute; the WHOOP export has no such minutes, so that term is left out here. [re
 bootstrap intervals. These numbers cannot be put next to the table in wearable5.0's README: that is another wearer, 27 to 31 nights, and
 per-second strap heart rate.
 
+## What each project uses
+
+| Score | latest | wearable5.0 | NOOP |
+|---|---|---|---|
+| **Recovery** | HRV against the median of the last 7 and 30 nights, HRV variability over 30 nights, sleep performance, sleep consistency | HRV against the average of all earlier nights, sleep performance against your own average, resting heart rate | HRV (55 %), resting heart rate (20 %), its own sleep score (15 %), breathing rate (5 %) and skin temperature (5 %), each against your own baseline, except sleep |
+| **Strain** | Every minute above 31 % intensity, weighted by $e^{5.99x}$ | Every minute at 94 bpm or more, weighted by $e^{0.065 \cdot \text{bpm}}$ | Every minute above 50 % intensity, worth 1 to 5 points by zone |
+| **Sleep need** | Baseline, day strain, sleep debt (1/2 or 9/14 of last night's missing sleep), naps | The same four inputs with other constants; REM minutes choose between 1/2 and 9/14 | 8 to 9.5 hours from your own longer nights, plus 55 % of the debt carried so far; no strain |
+| **Sleep performance** | Asleep duration / sleep need, sleep consistency, sleep efficiency | Asleep duration / sleep need, sleep consistency, high-stress minutes | Asleep duration / sleep need (50 %), sleep efficiency (20 %), share of deep and REM sleep (20 %), sleep consistency (10 %) |
+
 ## What the data showed
 
 - **Zones** are 40/60/70/80/90 % of heart rate reserve (as wearable5.0 found), where rest is the **mean resting HR of the previous 28
