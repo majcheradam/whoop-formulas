@@ -1,0 +1,33 @@
+plot.py
+  s_6e629bf1936c0d::t_9abd92eba13414 20,38,40,42,76,90-91
+GLOSSARY.md
+  s_6e629bf1936c0d::t_9abd92eba13414 16
+docs/recovery.svg
+  s_6e629bf1936c0d::t_9abd92eba13414 67
+docs/WHAT_MOVES_SCORES.md
+  s_6e629bf1936c0d::t_9abd92eba13414 17
+docs/distance.svg
+  s_6e629bf1936c0d::t_9abd92eba13414 1,70-76
+README.md
+  s_6e629bf1936c0d::t_9abd92eba13414 19,22
+docs/strain.svg
+  s_6e629bf1936c0d::t_9abd92eba13414 1,61-65
+docs/need.svg
+  s_6e629bf1936c0d::t_9abd92eba13414 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "83c4f8b058f06503a943eddfdf7eb0c934aae2ca",
+  "prompts": {},
+  "sessions": {
+    "s_6e629bf1936c0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "263764e6-1ed4-4e52-833a-78b9c3af4d39",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "whoop-formulas <whoop-formulas@localhost>"
+    }
+  }
+}
