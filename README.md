@@ -27,94 +27,63 @@ data, so the chart shows it with its constants refitted to mine.
 
 ## The formulas
 
-Each formula uses only the inputs listed under it. The terms are WHOOP's own words where WHOOP has one, and mean the same thing everywhere. The full list is in the
-[glossary](GLOSSARY.md).
-
-| Term | Exact meaning |
-|---|---|
-| **HRV** | Heart rate variability during sleep, one value per night (RMSSD, in ms) |
-| **Resting heart rate** | WHOOP's nightly resting heart rate, in bpm |
-| **Asleep duration** | Minutes of light, deep and REM sleep, without time awake in bed |
-| **Sleep need** | Minutes of sleep WHOOP says you need tonight |
-| **Sleep performance** | WHOOP's 0–100 % sleep score |
-| **Sleep consistency** | WHOOP's 0–100 % score for how similar your bed and wake times are over 4 days |
-| **Sleep efficiency** | Share of your time in bed that you were asleep, in % |
-| **Cycle** | WHOOP's day: from falling asleep to falling asleep the next night. It's rarely exactly 24 hours |
-| **Day strain** | WHOOP's 0–21 strain score for one cycle |
-| **Activity strain** | WHOOP's 0–21 strain score for one workout |
-| **Intensity** | Heart rate as a share of heart rate reserve: 0 % at resting heart rate, 100 % at maximum |
-| **Cardiovascular load** | What strain measures: every minute of a cycle or workout, weighted by its intensity |
+Every term, such as sleep consistency or intensity, is defined in the [glossary](GLOSSARY.md).
 
 ### Recovery
 
-Uses your HRV tonight, your HRV on the last 30 nights, tonight's sleep performance and tonight's sleep consistency.
-
 $$\text{recovery} = \frac{100}{1 + e^{-(0.63 + H + S)}}$$
 
-$$H = 2.96a + 5.13a^2 + 3.87b^2 + 0.51\frac{b}{v} - 1.22\max(b - a, 0) - 0.62\ln\frac{v}{0.15}$$
-
-$$S = 0.197p + 0.198\min(p + 1, 0) - 0.006(c - 60)$$
-
-| Symbol | Exact meaning |
+| Part | Formula |
 |---|---|
-| $a$ | ln(tonight's HRV / median HRV of the 7 nights before) |
-| $b$ | ln(tonight's HRV / median HRV of the 30 nights before) |
-| $v$ | HRV variability: standard deviation of ln(HRV) over the 30 nights before |
-| $p$ | (sleep performance − 75) / 10 |
-| $c$ | Sleep consistency, in % |
+| HRV | $H = 2.96a + 5.13a^2 + 3.87b^2 + 0.51\frac{b}{v} - 1.22\max(b - a, 0) - 0.62\ln\frac{v}{0.15}$ |
+| Sleep | $S = 0.197p + 0.198\min(p + 1, 0) - 0.006(\text{sleep consistency} - 60)$ |
+| HRV against the last 7 nights | $a = \ln\frac{\text{HRV tonight}}{\text{median HRV of the last 7 nights}}$ |
+| HRV against the last 30 nights | $b = \ln\frac{\text{HRV tonight}}{\text{median HRV of the last 30 nights}}$ |
+| HRV variability | $v = \text{standard deviation of } \ln(\text{HRV}) \text{ over the last 30 nights}$ |
+| Sleep performance | $p = \frac{\text{sleep performance} - 75}{10}$ |
 
-**Example:** both HRV medians are 50 ms, $v$ is 0.15, sleep performance is 80 % and sleep consistency is 60 %. Each row changes one thing:
-
-| Tonight | Recovery |
-|---|---:|
-| HRV 50 ms, equal to both medians | **67 %** |
-| HRV 55 ms (10 % above) | **80 %** |
-| HRV 45 ms (10 % below) | **54 %** |
-| HRV 50 ms, sleep performance 60 % | **56 %** |
-| HRV 50 ms, HRV variability 0.20 | **63 %** |
-| HRV 50 ms, sleep consistency 80 % | **65 %** |
+**Example:** both medians are 50 ms, $v$ = 0.15, sleep performance 80 %, sleep consistency 60 %. HRV of 55 ms gives **80 %**, 50 ms gives **67 %** and 45 ms gives **54 %**.
 
 ### Strain
 
-Uses your heart rate, your resting heart rate and your maximum heart rate. The same formula gives activity strain for a workout and day strain for a cycle.
-
-$$\text{intensity} = x = \frac{\text{heart rate} - \text{resting}}{\text{maximum} - \text{resting}} \qquad \text{load} = \sum_{\text{minutes}} e^{5.99(x - 0.5)}$$
-
 $$\text{strain} = 3.76 + 8.53\ln(1 + 0.0106 \cdot \text{load})$$
 
-- **Load** is cardiovascular load. WHOOP doesn't publish its own number for it, so this is my reconstruction. Minutes below about 31 % intensity add nothing.
-- **Resting** is the mean of your resting heart rate on the 28 nights before.
-- One minute adds a load of 1 at 50 % intensity, 6 at 80 % and 11 at 90 %.
-- WHOOP's HR zones 1 to 5 start at 40, 60, 70, 80 and 90 % intensity.
+| Part | Formula |
+|---|---|
+| Cardiovascular load | $\text{load} = \sum_{\text{minutes}} e^{5.99(x - 0.5)}$, only minutes with $x \gt 0.31$ |
+| Intensity | $x = \frac{\text{heart rate} - \text{resting}}{\text{maximum} - \text{resting}}$ |
+| Resting heart rate | $\text{resting} = \text{mean of the last 28 nights}$ |
 
-**Example:** 45 minutes at 150 bpm, with resting 60 and maximum 190. That's 69 % intensity, so each minute adds 3.2. The load is 142 and the activity strain is **11.6**.
+The same formula gives activity strain for a workout and day strain for a cycle.
+
+**Example:** 45 minutes at 150 bpm, with resting 60 and maximum 190, gives **11.6**.
 
 ### Sleep need
 
-Uses the day strain of the cycle that just ended, last night's sleep need and asleep duration, and the naps since then. Everything is in minutes.
+$$\text{sleep need} = 465 + D + \text{debt} - \text{naps}$$
 
-$$\text{sleep need} = 465 + 9.57 \cdot d^{-0.28} \cdot e^{0.156d} + \text{sleep debt} - \text{naps}$$
+| Part (in minutes) | Formula |
+|---|---|
+| Day strain | $D = 9.57 \cdot \text{strain}^{-0.28} \cdot e^{0.156 \cdot \text{strain}}$ |
+| Sleep debt | $\text{debt} = k \cdot (\text{sleep need} - \text{asleep duration})$ of last night, from 0 to 127.8 |
+| Share of missed sleep | $k = \frac{9}{14}$ if last night's sleep performance was above 74 %, else $k = \frac{1}{2}$ |
 
-- $d$ is day strain.
-- **465** is my baseline (7 h 45 min).
-- **Sleep debt** is a share of (last night's sleep need − last night's asleep duration), from 0 to 127.8 minutes. The share is 9/14 (64 %) if last night's sleep performance was above 74 %, otherwise 1/2. This rule is right on about 75 % of nights. WHOOP's own rule is still unknown.
-- **Naps** are the minutes asleep in naps since you woke up.
+The rule for $k$ is my best guess and is right on about 75 % of nights.
 
-**Example:** day strain was 14, which adds 40 minutes. Last night you slept 80 minutes less than you needed, with 70 % sleep performance, so debt adds 40. 465 + 40 + 40 = **545 minutes (9 h 5 min)**.
+**Example:** day strain 14, and 80 minutes of missed sleep with 70 % sleep performance: 465 + 40 + 40 = **545 minutes (9 h 5 min)**.
 
 ### Sleep performance
 
-Uses tonight's asleep duration, sleep need, sleep consistency and sleep efficiency.
+$$\text{sleep performance} = \frac{71}{1 + e^{-8.35(r - 0.449)}} + 0.19 \cdot \text{consistency} + 0.37 \cdot \text{efficiency} - 33.8$$
 
-$$\text{sleep performance} = \frac{71}{1 + e^{-8.35(r - 0.449)}} + 0.19c + 0.37f - 33.8$$
-
-| Symbol | Exact meaning |
+| Part | Formula |
 |---|---|
-| $r$ | Asleep duration / sleep need, at most 1: sleeping longer than you need adds nothing |
-| $c$ | Sleep consistency, in % |
-| $f$ | Sleep efficiency, in % |
+| Share of sleep need met | $r = \min\left(\frac{\text{asleep duration}}{\text{sleep need}}, 1\right)$ |
+| Sleep efficiency (%) | $\text{efficiency} = 100 \cdot \frac{\text{asleep duration}}{\text{time in bed}}$ |
 
-**Example:** 420 minutes asleep with 480 needed, 60 % sleep consistency and 90 % sleep efficiency gives **80 %**.
+Consistency is WHOOP's own sleep consistency score, in %.
+
+**Example:** 420 minutes asleep with 480 needed, 60 % consistency and 90 % efficiency, gives **80 %**.
 
 ### What each project uses
 
