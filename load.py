@@ -1,3 +1,8 @@
+"""Reads the WHOOP CSV export in data/ and gives its columns short names. Durations are in minutes, heart rate in bpm, HRV in ms.
+
+rec recovery %, sp sleep performance %, cons sleep consistency %, eff sleep efficiency %, rhr resting heart rate, asleep light + deep + REM,
+need sleep need, debt sleep debt, onset falling asleep, wake waking up, start/end the WHOOP cycle (one sleep onset to the next).
+"""
 import pandas as pd, numpy as np
 import os, glob
 ROOT=os.path.dirname(os.path.abspath(__file__))

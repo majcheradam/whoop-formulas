@@ -1,10 +1,13 @@
 # Methods and full results
 
-Data: one wearer, 660 cycles and 387 workouts, January 2025 to November 2026. Devices: WHOOP MG (WHOOP 4.0 earlier; the
+Data: one wearer, 660 cycles and 387 workouts, January 2025 to November 2026. A cycle is WHOOP's day: from falling asleep to falling asleep the next night. Devices: WHOOP MG (WHOOP 4.0 earlier; the
 switch date is not known) and Apple Watch Ultra 2. Compared on the same nights with
 [LeonardSEO/wearable5.0](https://github.com/LeonardSEO/wearable5.0) and [ryanbr/noop](https://github.com/ryanbr/noop) (`2a1de760`, its own Swift code, unchanged).
 
-## Distance from WHOOP (mean error as % of each score's scale; lower is closer)
+## Mean error against WHOOP
+
+Mean absolute error, as % of each score's scale: 0-100 for recovery and sleep performance, 0-21 for strain, WHOOP's mean sleep need (8.4 h) for sleep
+need, and the share of workout time put in the wrong zone for zones. Lower is closer. *latest* is this repo; *n* is the number of nights, cycles or workouts scored.
 
 | Score | latest | wearable5.0 as shipped | wearable5.0 refit to the wearer | NOOP | n |
 |---|---:|---:|---:|---:|---:|
@@ -12,11 +15,13 @@ switch date is not known) and Apple Watch Ultra 2. Compared on the same nights w
 | Sleep performance | **1.6 %** | 4.3 % | 2.1 % | 9.1 % | 404 |
 | Sleep need (of 8.4 h) | **0.6 %** (3.2 min) | n/a | 1.1 % (5.5 min) | 26.1 % (131 min) | 404 |
 | Day strain, heart rate only | **5.3 %** (1.10) | 7.0 % (1.48) | 6.8 % (1.43) | 22.5 % (4.72) | 227 |
-| Day strain, plus WHOOP's average HR and zones | **4.2 %** (0.89) | | | | 227 |
+| Day strain, also using WHOOP's average HR and workout zones | **4.2 %** (0.89) | | | | 227 |
 | Workout strain (WHOOP's own HR) | **1.1 %** (0.23) | 5.3 % (1.11) | 1.9 % (0.39) | 8.7 % (1.83) | 195 |
 | Workout zones (time in another zone) | **3.2 %** | 16.1 % | 4.2 % | 70.3 % | 195 |
 
-Every fitted number is walk-forward: fitted only on data before what it predicts. [results.md](../results.md) has every variant, bias and
+Every fitted number is walk-forward: fitted only on data before what it predicts, and refitted every 14 nights, cycles or workouts. Recovery uses each
+formula's own sleep score, and sleep performance uses its own sleep need. wearable5.0's sleep performance also subtracts 0.0862 points per high-stress
+minute; the WHOOP export has no such minutes, so that term is left out here. [results.md](../results.md) has every variant, bias and
 bootstrap intervals. These numbers cannot be put next to the table in wearable5.0's README: that is another wearer, 27 to 31 nights, and
 per-second strap heart rate.
 
@@ -25,26 +30,28 @@ per-second strap heart rate.
 - **Zones** are 40/60/70/80/90 % of heart-rate reserve (as wearable5.0 found), where rest is the **mean resting HR of the previous 28
   nights**. The zone edges move with it at slopes 0.59 and 0.42 (0.60 and 0.40 expected). Maximum HR went from about 189 to about 194 after
   readings of 203 to 206 in December 2025.
-- **Strain** is `c + a ln(1 + b load)`, where load is minutes weighted by `exp(6 x reserve)` above about 30 % of reserve. The same curve fits
+- **Strain** is `c + a ln(1 + b load)`, where load ("effort points") is the sum over minutes of `exp(5.99 (x - 0.5))`, x is the share of heart-rate reserve, and minutes below about 31 % of reserve do not count. The same curve fits
   workouts and whole days: fitted on workouts alone it predicts day strain about as well (1.25) as when it also sees days (1.23).
-  Its floor of about 3.7 is real: 2 of 657 cycles are below 4.
-- **Recovery** is a logistic over HRV against its 7- and 30-night medians (also squared, and scaled by the 30-night spread), the spread
-  itself (after unstable weeks WHOOP scores lower), a term for nights when the 7-night median is below the 30-night one, sleep performance with
-  an extra penalty below 65 %, and sleep consistency. Resting HR, respiration, skin temperature and SpO2 add little or nothing here.
+  The lowest strain it can give a whole day is 3.76, which fits the data: 2 of 657 cycles are below 4.
+- **Recovery** is a logistic over: ln of tonight's HRV over the 7-night median (also squared); ln of tonight's HRV over the 30-night median (squared, and
+  divided by HRV variability); HRV variability itself, the standard deviation of ln HRV over 30 nights (higher variability, lower recovery); a term for nights
+  when the 7-night median is below the 30-night one; sleep performance, with an extra penalty below 65 %; and sleep consistency (20 points more lowers
+  recovery by about 3 points at equal sleep performance). Resting HR, respiration, skin temperature and SpO2 add little or nothing here.
   Boosted trees, extra trees and a Gaussian process on up to about 60 inputs do not clearly improve it, alone or averaged with it. Errors on
-  neighbouring nights are still correlated (about 0.4), so something slow is still missing.
-- **How much data a wearer needs:** recovery error (earlier version of the formula) was 7.2 when fitted on 30 nights, 5.0 on 90 and 4.8 on 120 or more.
-  Workout strain levels off after about 10 workouts (0.24).
+  neighbouring nights are still correlated (about 0.4), so an input that changes over several nights is still missing.
+- **How much data a wearer needs:** recovery error (with the formula before HRV variability was added) was 7.2 points when fitted on 30 nights, 5.0 on 90 and 4.8 on 120 or more.
+  Workout strain error stops falling after about 10 workouts (0.24).
 - **Tried without success:** filling Apple Watch gaps with steps and active energy (day strain 1.098 vs 1.105); a rule for the sleep-debt
   factor (best single threshold still 75 % right); a rule for max HR (206 in December 2025 came before a rise from about 190 to 194, but
   199 and 197 earlier in 2025 changed nothing).
-- **Sleep performance** is a logistic of asleep/need capped at 1, plus consistency and efficiency.
-- **Sleep need** is a baseline + strain term + debt - nap. What picks the debt factor (1/2 or 9/14) is still open.
+- **Sleep performance** is a logistic of time asleep / sleep need (capped at 1), plus 0.19 points per point of sleep consistency and 0.37 per point of sleep efficiency.
+- **Sleep need** is a baseline + a term for the previous cycle's strain + sleep debt - minutes asleep in naps. Debt is 1/2 or 9/14 of (previous sleep need -
+  previous time asleep), at most 127.8 min. What makes WHOOP pick 1/2 or 9/14 is unknown; "9/14 when the previous sleep performance is above 74 %" is right on about 75 % of nights.
 - **Day strain is limited by the heart-rate input.** 11 full days of the wearer's own per-second strap HR (NOOP backup, December 2026), thinned to the
   Apple Watch's sampling times, lose 0.39 strain on average (mean absolute change 0.49). `watch_gaps.py` learns what is lost between samples,
   without any WHOOP score; putting it back takes the workout-only curve from 1.25 to 1.10. It was picked among three variants on the same days.
   The error left is larger than sampling explains, so the watch and the strap probably also read differently.
-- Leaving out the data from before September 2025 (a possible band change) does not consistently help.
+- Leaving out the data from before September 2025 (a possible band change) does not consistently lower the error.
 - WHOOP changed its sleep scoring around 5 May 2025; the sleep fits use data from then on.
 
 ## A friend's data
@@ -56,12 +63,13 @@ on average, but those are activities only; on the wearer's whole days the loss i
 ## Scoring from a NOOP backup
 
 `score.py` needs only a `.noopbak` file: per-second heart rate, NOOP's nightly HRV and sleep, and (if imported) the WHOOP history as baseline.
-It differs from the evaluation above in four ways:
+It differs from the evaluation above in five ways:
 
-- HRV, sleep and resting heart rate of new nights are NOOP's, not WHOOP's. There is no night yet with both, so that added error is unknown.
+- HRV, sleep and resting heart rate of new nights are NOOP's, not WHOOP's. There is no night yet with both, so the error this adds is unknown.
 - NOOP has no WHOOP-style sleep consistency, so the average of the last 30 imported nights is used (80 if there are none).
 - Maximum heart rate is 208 − 0.7 × the age set in NOOP, unless `--hr-max` is given.
 - `--check` uses the final constants. For the wearer they were fitted on, that is in-sample, so it is not a fair test.
+- When the day before is unknown, its strain counts as 9 and sleep debt as 0.
 
 The evaluation itself still needs the WHOOP CSV export and Apple Health: the backup has no heart rate from the days WHOOP scored.
 
@@ -84,10 +92,10 @@ python3 plot.py   # redraws the charts from results.md, constants.json and docs/
 - Matching WHOOP does not show that a score predicts health, performance or lifespan.
 - One wearer. The shapes may carry over; the constants are personal, and nothing here tests them on a second WHOOP wearer.
 - The model shapes were chosen while looking at this same data, so the margins are somewhat optimistic. The last
-  recovery term (HRV spread) was found by looking at errors on all scored nights, so the last 120 nights (error 4.2) are no longer a clean test.
+  recovery term (HRV variability) was found by looking at errors on all scored nights, so the last 120 nights (error 4.2) are no longer a clean test.
 - NOOP is not built to copy WHOOP. Rescaled to the wearer's data, its recovery error drops to 6.7; on the last 120 nights alone it is 6.8
-  against our 4.2 (95 % interval of the gap: 1.5 to 3.6).
-- Recovery takes WHOOP's nightly HRV, sleep performance takes WHOOP's sleep stages, consistency and efficiency, and sleep need takes
-  WHOOP's day strain, nap minutes and (for the debt switch) the previous night's WHOOP sleep performance. Errors in measuring those from a raw strap come on top.
+  against 4.2 for latest (95 % interval of the gap: 1.5 to 3.6).
+- Inputs are WHOOP's own measurements. Recovery takes its nightly HRV and sleep consistency; sleep performance takes its time asleep, sleep consistency
+  and sleep efficiency; sleep need takes its day strain, time asleep, nap minutes and (for the debt switch) the previous night's sleep performance. Errors in measuring those from a raw strap come on top.
 - Day strain uses Apple Watch heart rate outside workouts. Muscular load (weightlifting) is not modelled.
 - Not affiliated with WHOOP. Not a medical device.

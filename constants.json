@@ -1,41 +1,41 @@
 {
   "recovery": {
-    "b0": 0.630701,
-    "a_hrv7": 2.959245,
-    "e_hrv7_sq": 5.13287,
-    "d_sp": 0.196624,
-    "f_sp_below_65": 0.197666,
-    "g_trend": -1.217057,
-    "h_hrv30_sq": 3.871758,
-    "i_hrv30_z": 0.512569,
-    "j_consistency": -0.119744,
-    "k_log_spread": -0.62106
+    "intercept": 0.630701,
+    "hrv_vs_7_nights": 2.959245,
+    "hrv_vs_7_nights_squared": 5.13287,
+    "sleep_performance": 0.196624,
+    "sleep_performance_below_65": 0.197666,
+    "median_7_below_median_30": -1.217057,
+    "hrv_vs_30_nights_squared": 3.871758,
+    "hrv_vs_30_nights_over_variability": 0.512569,
+    "sleep_consistency": -0.119744,
+    "log_hrv_variability": -0.62106
   },
   "sleep_performance": {
-    "amp": 70.963977,
-    "k": 8.351301,
-    "x0": 0.448588,
-    "w_consistency": 0.191134,
-    "w_efficiency": 0.373415,
+    "amplitude": 70.963977,
+    "steepness": 8.351301,
+    "midpoint": 0.448588,
+    "per_consistency_point": 0.191134,
+    "per_efficiency_point": 0.373415,
     "offset": -33.75389
   },
   "sleep_need": {
-    "base_min": 469.768279,
-    "drift_min_per_day": -0.008665,
-    "strain_a": 9.570884,
-    "strain_b": -0.281572,
-    "strain_c": 0.156237,
-    "base_date": "2025-05-05",
+    "baseline_min": 469.768279,
+    "baseline_drift_min_per_day": -0.008665,
+    "strain_factor": 9.570884,
+    "strain_power": -0.281572,
+    "strain_exponent": 0.156237,
+    "baseline_date": "2025-05-05",
     "debt_cap_min": 127.8
   },
   "strain": {
-    "a": 8.531223,
-    "b": 0.010644,
-    "c": 3.756623,
-    "k": 5.991151,
-    "x0": 0.31265,
+    "log_factor": 8.531223,
+    "points_factor": 0.010644,
+    "floor": 3.756623,
+    "steepness": 5.991151,
+    "threshold": 0.31265,
     "hr_max": 194.0,
-    "softness": 0.015
+    "threshold_softness": 0.015
   },
   "zones": {
     "edges": [

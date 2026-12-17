@@ -1,4 +1,8 @@
-"""Draws docs/distance.svg from results.md (standard library only)."""
+"""Draws the charts. Standard library only.
+
+docs/distance.svg                       from results.md: mean error of each formula against WHOOP
+docs/recovery.svg, strain.svg, need.svg   from docs/groups.json (group averages) and constants.json
+"""
 import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 R = {}
@@ -6,12 +10,12 @@ for l in open(ROOT + '/results.md'):
     c = [x.strip() for x in l.strip().strip('|').split('|')]
     if len(c) == 7 and c[2].isdigit(): R[c[0], c[1]] = (float(c[4].split()[0]), c[3], int(c[2]))
 def get(score, start): return next(v for (s, m), v in R.items() if s == score and m.startswith(start) and 'recalibration' not in m)
-ROWS = [('Recovery', 'points of 100', 'NEW, on its own', 'wearable5.0 REC-L refit', 'NOOP Charge (app path'),
-        ('Sleep performance', 'points of 100', 'NEW, on its own', 'wearable5.0 SP-C2 refit', 'NOOP Rest'),
-        ('Sleep need', "of WHOOP's mean need", 'NEW', 'wearable5.0', 'NOOP'),
-        ('Day strain', 'of the 0–21 scale', 'NEW, heart rate only', 'wearable5.0 DS-E refit', 'NOOP Effort'),
-        ('Workout strain', 'of the 0–21 scale', 'NEW', 'wearable5.0 DS-E refit', 'NOOP Effort'),
-        ('Workout zones', 'of time in another zone', 'NEW', 'wearable5.0 ZR-1 refit', 'NOOP')]
+ROWS = [('Recovery', 'points of 100', 'latest, on its own', 'wearable5.0 REC-L refit', 'NOOP Charge (app path'),
+        ('Sleep performance', 'points of 100', 'latest, on its own', 'wearable5.0 SP-C2 refit', 'NOOP Rest'),
+        ('Sleep need', "of WHOOP's mean need", 'latest', 'wearable5.0', 'NOOP'),
+        ('Day strain', 'of the 0–21 scale', 'latest, heart rate only', 'wearable5.0 DS-E refit', 'NOOP Effort'),
+        ('Workout strain', 'of the 0–21 scale', 'latest', 'wearable5.0 DS-E refit', 'NOOP Effort'),
+        ('Workout zones', 'of time in another zone', 'latest', 'wearable5.0 ZR-1 refit', 'NOOP')]
 INK, MUTED, GRID, OURS, WEAR, NOOP = '#191919', '#666666', '#e6e6e6', '#257de0', '#00b894', '#f47230'
 W, X0, X1, TOP, H, MAX = 820, 216, 744, 112, 60, 15
 BOT = TOP + H * len(ROWS) - 8; HT = BOT + 74
@@ -68,23 +72,23 @@ def save(name, title, sub, body, legend, alt, width=W):
     open(f'{ROOT}/docs/{name}.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{h}" viewBox="0 0 {width} {h}" role="img" aria-label="{alt}">\n<rect width="{width}" height="{h}" rx="10" fill="#ffffff"/>\n<style>text{{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}}</style>\n' + '\n'.join([T(24, 36, title, 20, INK, 600), T(24, 59, sub, 13, MUTED)] + body + o) + '\n</svg>\n')
 
 pct = lambda *v: [(i, f'{i} %') for i in v]
-both = [('dot', INK, "WHOOP's real scores, group average (bar: middle half)"), ('line', OURS, 'latest')]
+both = [('dot', INK, "WHOOP's recovery, group mean (bar: middle 50 % of nights)"), ('line', OURS, 'latest')]
 h_, s_ = G['recovery_hrv'], G['recovery_sleep']
-save('recovery', 'What moves recovery', 'Nights grouped by HRV and by sleep. The formula had not seen the nights it predicts here.',
-     panel(66, 'Recovery by HRV', 'tonight vs 30-night normal', (-30, 34), (0, 100), [(-20, '−20 %'), (0, 'normal'), (20, '+20 %')], pct(0, 50, 100), h_, [([(d['x'], d['p']) for d in h_], OURS, '')])
+save('recovery', 'What moves recovery', '388 nights in groups. Each night was predicted by a formula fitted only on earlier nights.',
+     panel(66, 'Recovery by HRV', "tonight's HRV vs median of the last 30 nights", (-30, 34), (0, 100), [(-20, '−20 %'), (0, 'equal'), (20, '+20 %')], pct(0, 50, 100), h_, [([(d['x'], d['p']) for d in h_], OURS, '')])
      + panel(476, 'Recovery by sleep performance', 'sleep performance', (34, 94), (0, 100), pct(40, 60, 80), pct(0, 50, 100), s_, [([(d['x'], d['p']) for d in s_], OURS, '')]), both,
-     f"Average WHOOP recovery rises from {h_[0]['y']:.0f} % when HRV is far below normal to {h_[-1]['y']:.0f} % when far above, and from {s_[0]['y']:.0f} % at very low sleep performance to about {s_[-3]['y']:.0f} % at 78 %.")
-p = K['strain']; stt = lambda l: p['c'] + p['a'] * math.log1p(p['b'] * l); w_ = G['workout_load']
+     f"Average WHOOP recovery rises from {h_[0]['y']:.0f} % when HRV is about 26 % below the 30-night median to {h_[-1]['y']:.0f} % when about 29 % above, and from {s_[0]['y']:.0f} % on nights below 50 % sleep performance to about {s_[-3]['y']:.0f} % at 78 %.")
+p = K['strain']; stt = lambda l: p['floor'] + p['log_factor'] * math.log1p(p['points_factor'] * l); w_ = G['workout_load']
 eff = [i / 100 for i in range(32, 91)]; rest, mx = 60, 190; bpm = lambda e: rest + e * (mx - rest)
 noop = []
 for e in (.5, .6, .7, .8, .9): v = int(round(e * 10)) - 4; noop += ([(e * 100, 0)] if v == 1 else [(e * 100, v - 1)]) + [(e * 100, v)]
-save('strain', 'What moves strain', 'Left: real workouts in ten groups by effort points. Right: how much one minute counts in each formula.',
+save('strain', 'What moves strain', 'Left: 253 workouts in ten groups. Right: what one minute counts in each formula, with resting 60 and max 190 bpm.',
      panel(66, 'Workout strain by effort points', 'effort points in the workout', (0, 150), (0, 15), [(0, '0'), (50, '50'), (100, '100'), (150, '150')], [(0, '0'), (5, '5'), (10, '10'), (15, '15')], w_, [([(i, stt(i)) for i in range(0, 151, 3)], OURS, '')])
      + panel(476, 'One minute, compared with a minute at 50 %', 'effort (share of heart-rate reserve)', (30, 90), (0, 30), pct(30, 50, 70, 90), [(0, '0×'), (10, '10×'), (20, '20×'), (30, '30×')], (),
-             [([(e * 100, math.exp(.065 * (bpm(e) - bpm(.5))) if bpm(e) >= 94 else 0) for e in eff], WEAR, ''), (noop, NOOP, ''), ([(e * 100, math.exp(p['k'] * (e - .5))) for e in eff], OURS, '')], 280),
-     [('dot', INK, "WHOOP's real scores, group average"), ('line', OURS, 'latest'), ('line', WEAR, 'wearable5.0 as shipped'), ('line', NOOP, 'NOOP')],
+             [([(e * 100, math.exp(.065 * (bpm(e) - bpm(.5))) if bpm(e) >= 94 else 0) for e in eff], WEAR, ''), (noop, NOOP, ''), ([(e * 100, math.exp(p['steepness'] * (e - .5))) for e in eff], OURS, '')], 280),
+     [('dot', INK, "WHOOP's workout strain, group mean"), ('line', OURS, 'latest'), ('line', WEAR, 'wearable5.0 as shipped'), ('line', NOOP, 'NOOP')],
      'Workout strain flattens as effort points add up. One minute at 90 % effort counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP.')
-q_ = K['sleep_need']; nd = G['need_strain']; ex = lambda s: q_['strain_a'] * s ** q_['strain_b'] * math.exp(q_['strain_c'] * s)
-save('need', 'What a hard day does to sleep need', "Extra sleep WHOOP asked for after each day, with baseline, debt and naps taken out.",
-     panel(76, 'Extra sleep need by previous day strain', "previous day's strain", (3, 20), (0, 90), [(i, str(i)) for i in (5, 10, 15, 20)], [(i, f'{i} min') for i in (0, 30, 60, 90)], nd, [([(i / 4, ex(i / 4)) for i in range(16, 78)], OURS, '')], 700), [('dot', INK, "WHOOP's real sleep need, group median (bar: middle half)"), both[1]],
+q_ = K['sleep_need']; nd = G['need_strain']; ex = lambda s: q_['strain_factor'] * s ** q_['strain_power'] * math.exp(q_['strain_exponent'] * s)
+save('need', 'What a hard day does to sleep need', "WHOOP's sleep need minus the baseline and sleep debt, with nap minutes added back.",
+     panel(76, 'Extra sleep need by day strain', 'strain of the day that ends at this sleep', (3, 20), (0, 90), [(i, str(i)) for i in (5, 10, 15, 20)], [(i, f'{i} min') for i in (0, 30, 60, 90)], nd, [([(i / 4, ex(i / 4)) for i in range(16, 78)], OURS, '')], 700), [('dot', INK, "WHOOP's extra sleep need, group median (bar: middle 50 % of nights)"), both[1]],
      f"Extra sleep need rises from about {nd[0]['y']:.0f} minutes after an easy day to about {nd[-1]['y']:.0f} minutes after a strain of {nd[-1]['x']:.0f}.")

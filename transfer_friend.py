@@ -1,4 +1,4 @@
-"""What a friend's Garmin data can test. It holds no WHOOP score, so it CANNOT measure accuracy against WHOOP.
+"""How much sparse heart rate changes strain, tested on a friend's Garmin data. It has no WHOOP scores, so it cannot measure accuracy against WHOOP.
 
 1. Sampling: score the friend's per-second Garmin activities, then score them again thinned to one sample per 2.5 min, the rate the Apple
    Watch gives at rest. The gap is error caused only by sparse heart rate.

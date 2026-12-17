@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="416" viewBox="0 0 820 416" role="img" aria-label="Average WHOOP recovery rises from 36 % when HRV is far below normal to 93 % when far above, and from 28 % at very low sleep performance to about 72 % at 78 %.">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="416" viewBox="0 0 820 416" role="img" aria-label="Average WHOOP recovery rises from 36 % when HRV is about 26 % below the 30-night median to 93 % when about 29 % above, and from 28 % on nights below 50 % sleep performance to about 72 % at 78 %.">
 <rect width="820" height="416" rx="10" fill="#ffffff"/>
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
 <text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#191919" text-anchor="start">What moves recovery</text>
-<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#666666" text-anchor="start">Nights grouped by HRV and by sleep. The formula had not seen the nights it predicts here.</text>
+<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#666666" text-anchor="start">388 nights in groups. Each night was predicted by a formula fitted only on earlier nights.</text>
 <text x="32.0" y="90.0" font-size="13.5" font-weight="600" fill="#191919" text-anchor="start">Recovery by HRV</text>
 <line x1="66" y1="322.0" x2="366" y2="322.0" stroke="#e6e6e6"/>
 <text x="58.0" y="326.0" font-size="12" font-weight="400" fill="#666666" text-anchor="end">0 %</text>
@@ -11,9 +11,9 @@
 <line x1="66" y1="112.0" x2="366" y2="112.0" stroke="#e6e6e6"/>
 <text x="58.0" y="116.0" font-size="12" font-weight="400" fill="#666666" text-anchor="end">100 %</text>
 <text x="112.9" y="340.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">−20 %</text>
-<text x="206.6" y="340.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">normal</text>
+<text x="206.6" y="340.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">equal</text>
 <text x="300.4" y="340.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">+20 %</text>
-<text x="216.0" y="360.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">tonight vs 30-night normal</text>
+<text x="216.0" y="360.0" font-size="12" font-weight="400" fill="#666666" text-anchor="middle">tonight's HRV vs median of the last 30 nights</text>
 <polyline points="85.7,247.5 135.6,224.0 165.1,202.3 187.9,187.2 205.5,177.1 223.1,164.2 248.0,153.3 276.7,141.6 344.6,127.3" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
 <line x1="85.7" y1="254.8" x2="85.7" y2="230.1" stroke="#b5b5b5" stroke-width="2"/>
 <circle cx="85.7" cy="246.8" r="5.5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
@@ -62,7 +62,7 @@
 <line x1="752.1" y1="204.4" x2="752.1" y2="156.1" stroke="#b5b5b5" stroke-width="2"/>
 <circle cx="752.1" cy="184.2" r="5.5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
 <circle cx="33.0" cy="390.0" r="5.5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
-<text x="50.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">WHOOP's real scores, group average (bar: middle half)</text>
-<line x1="423.79999999999995" y1="390" x2="441.79999999999995" y2="390" stroke="#257de0" stroke-width="3"/>
-<text x="449.8" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">latest</text>
+<text x="50.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">WHOOP's recovery, group mean (bar: middle 50 % of nights)</text>
+<line x1="450.2" y1="390" x2="468.2" y2="390" stroke="#257de0" stroke-width="3"/>
+<text x="476.2" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">latest</text>
 </svg>

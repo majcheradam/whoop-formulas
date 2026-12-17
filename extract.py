@@ -1,3 +1,6 @@
+"""Splits an Apple Health export.xml into one CSV per data type (hr.csv, sleep.csv, steps.csv, ...): source, start, end, value.
+    python extract.py data/<export>/export.xml cache/me
+"""
 import sys, csv, re, xml.etree.ElementTree as ET
 src, out = sys.argv[1], sys.argv[2]
 keep = {"HKQuantityTypeIdentifierHeartRate":"hr","HKQuantityTypeIdentifierHeartRateVariabilitySDNN":"sdnn",

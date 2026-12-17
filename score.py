@@ -1,8 +1,13 @@
-"""Scores your days from a NOOP backup. Standard library only, nothing leaves your computer.
+"""Scores every night and day NOOP recorded, from a NOOP backup (.noopbak). Standard library only, nothing leaves your computer.
 
-    python3 score.py my-backup.noopbak            recovery, sleep and strain for every day NOOP recorded
-    python3 score.py my-backup.noopbak --check    error against WHOOP's own scores, if you imported your WHOOP export into NOOP
-    --hr-max 185                                  your maximum heart rate (default: estimated from the age set in NOOP)
+    python3 score.py my-backup.noopbak            recovery, sleep performance, time asleep, sleep need, day strain
+    python3 score.py my-backup.noopbak --check    mean error of recovery and sleep performance against the WHOOP scores
+                                                  you imported into NOOP
+    --hr-max 185                                  your maximum heart rate (default: 208 - 0.7 x the age set in NOOP)
+
+Inputs: heart rate, HRV, resting heart rate and sleep come from NOOP. Earlier WHOOP nights you imported only serve as history.
+Sleep consistency is not in NOOP, so every night uses the mean of your last 30 imported WHOOP nights (80 % if there are none).
+Where the day before is unknown, its strain counts as 9 and sleep debt as 0.
 """
 import argparse, json, os, sqlite3, tempfile, zipfile
 from datetime import datetime, timedelta
@@ -32,13 +37,14 @@ def read(path):
 
 
 def cycle_strain(hr, start, end, rest, hr_max):
-    """Strain from one sleep onset to the next. None when less than 80 % of it has heart rate."""
+    """Day strain of one cycle, from one sleep onset to the next (Unix seconds). None when less than 80 % of it has heart rate."""
     beats = [v for t, v in hr if start <= t * 10 < end]
     return strain(beats, (end - start) / 60, rest, hr_max) if len(beats) * 10 > .8 * (end - start) else None
 
 
 def score(whoop, sleeps, hr, hr_max):
-    """One dict per night NOOP recorded. Nights imported from WHOOP only serve as history."""
+    """One dict per night NOOP recorded, for the longest sleep that ended on that date; the other sleeps count as naps.
+    Recovery is None until 10 earlier nights have HRV."""
     asleep = lambda s: (s[1] - s[0]) / 60 * s[2]
     nights = {}
     for s in sleeps: nights.setdefault(local(s[1]).date(), []).append(s)
@@ -48,11 +54,11 @@ def score(whoop, sleeps, hr, hr_max):
     first = str(local(main[0][1]).date()); past = [v for d, v in whoop.items() if d < first]
     hrv, rhr = [v['hrv'] for v in past if v.get('hrv')], [v['rhr'] for v in past if v.get('rhr')]
     regular = [v['sleep_consistency'] for v in past if v.get('sleep_consistency')][-30:]
-    consistency = mean(regular) if regular else None          # NOOP has no WHOOP-style consistency: use your usual one
+    consistency = mean(regular) if regular else None          # NOOP has no WHOOP-style sleep consistency
     out, prev = [], None
     for i, s in enumerate(main):
         end = main[i + 1][0] if i + 1 < len(main) else (hr[-1][0] * 10 if hr else s[1])
-        near = prev and s[0] - prev['end'] < 36 * 3600        # yesterday is known
+        near = prev and s[0] - prev['end'] < 36 * 3600        # the day before is known
         nap = sum(asleep(n) for n in sleeps if near and prev['end'] <= n[0] < s[0])
         need = sleep_need(local(s[0]).date(), prev['strain'] if near and prev['strain'] else 9, sleep_debt(prev['need'], prev['asleep'], prev['sleep']) if near else 0, nap)
         sp = sleep_performance(asleep(s), need, consistency, s[2] * 100)
@@ -64,7 +70,8 @@ def score(whoop, sleeps, hr, hr_max):
 
 
 def check(whoop):
-    """(score, nights, mean error) against WHOOP's own scores in the imported history."""
+    """(score, nights, mean absolute error in points) against the imported WHOOP scores, from 5 May 2025 on.
+    Inputs are WHOOP's own HRV, sleep and sleep need, so this checks the formulas and not NOOP's measurements."""
     hrv, rec, slp = [], [], []
     for day, v in whoop.items():
         if not v.get('hrv'): continue
@@ -77,7 +84,7 @@ def check(whoop):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description='Recovery, sleep and strain from a NOOP backup.')
+    p = argparse.ArgumentParser(description='Recovery, sleep performance, sleep need and day strain from a NOOP backup.')
     p.add_argument('backup'); p.add_argument('--check', action='store_true'); p.add_argument('--hr-max', type=float)
     a = p.parse_args()
     if not os.path.exists(a.backup): p.error(f'no such file: {a.backup}')
@@ -85,7 +92,7 @@ if __name__ == '__main__':
     if a.check:
         rows = check(whoop)
         if not rows: raise SystemExit('No WHOOP scores in this backup. Import your WHOOP export into NOOP first, then back up again.')
-        print('Average distance from WHOOP, in points of 100:')
+        print('Mean error against your WHOOP scores, in points on the 0-100 scale:')
         for name, n, e in rows: print(f'  {name:18s} {e:4.1f}   ({n} nights)')
         raise SystemExit
     age = settings.get('profile.age')
@@ -93,8 +100,8 @@ if __name__ == '__main__':
     days = score(whoop, sleeps, hr, hr_max)
     if not days: raise SystemExit('NOOP has not recorded a full night in this backup yet.')
     hm = lambda m: f'{int(m // 60)}h{int(m % 60):02d}'
-    print('Day          Recovery   Sleep   Slept   Needed   Strain')
+    print('Night ending   Recovery   Sleep performance   Asleep   Sleep need   Day strain')
     for d in days:
         r = '   –' if d['recovery'] is None else f"{d['recovery']:3.0f}%"; s = '   –' if d['strain'] is None else f"{d['strain']:4.1f}"
-        print(f"{d['day']}      {r}    {d['sleep']:3.0f}%   {hm(d['asleep']):>5s}    {hm(d['need']):>5s}    {s}{' so far' if d['open'] and d['strain'] else ''}")
-    print(f'\nMax heart rate used: {hr_max:.0f}. Change it with --hr-max.')
+        print(f"{d['day']}     {r:>8s}   {d['sleep']:16.0f}%   {hm(d['asleep']):>6s}   {hm(d['need']):>10s}   {s:>10s}{' so far' if d['open'] and d['strain'] else ''}")
+    print(f'\nMaximum heart rate used: {hr_max:.0f} bpm. Change it with --hr-max.')
