@@ -37,7 +37,7 @@ for i, (name, unit, *models) in enumerate(ROWS):
     o += [T(24, y - 2, name, 14, INK, 600), T(24, y + 15, unit, 11.5, MUTED), f'<line x1="{X0}" y1="{y}" x2="{x(vc):.1f}" y2="{y}" stroke="{NOOP}" stroke-width="2" stroke-opacity="0.35"/>']
     o += [dot(x(vc), y, NOOP), dot(x(vb), y, WEAR), dot(x(va), y, OURS)]
     if vc > MAX: o.append(f'<path d="M{X1 + 9},{y - 6} l9,6 l-9,6 z" fill="{NOOP}"/>')
-    o += [label(vc, y - 12, NOOP, f'{vc:g} %{raw(rc)}'), label(vb, y - 12, WEAR, f'{vb:g} %{raw(rb)}'), label(va, y + 24, OURS, f'whoop-formulas {va:g} %{raw(ra)}')]
+    o += [label(vc, y - 12, NOOP, f'NOOP {vc:g} %{raw(rc)}'), label(va, y - 12, OURS, f'whoop-formulas {va:g} %{raw(ra)}')]
     alt.append(f'{name}: {REPO} {va:g} %, wearable5.0 refit {vb:g} %, NOOP {vc:g} %')
 o += [f'<line x1="{X0}" y1="84" x2="{X0}" y2="{BOT}" stroke="{INK}" stroke-width="3"/>', T(X0, 78, 'WHOOP', 12, INK, 600, 'middle')]
 ly = BOT + 64
