@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="416" viewBox="0 0 820 416" role="img" aria-label="Activity strain flattens as cardiovascular load adds up. One minute at 90 % intensity counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP.">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="416" viewBox="0 0 820 416" role="img" aria-label="Activity strain flattens as cardiovascular load adds up. One minute at 90 % intensity counts 11 times a minute at 50 % in whoop-formulas, about 29 times in wearable5.0 and 5 times in NOOP.">
 <rect width="820" height="416" rx="10" fill="#ffffff"/>
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
 <text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#191919" text-anchor="start">What moves strain</text>
@@ -58,9 +58,9 @@
 <circle cx="33.0" cy="390.0" r="5.5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
 <text x="50.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">WHOOP's activity strain, group mean</text>
 <line x1="305.0" y1="390" x2="323.0" y2="390" stroke="#257de0" stroke-width="3"/>
-<text x="331.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">latest</text>
-<line x1="394.6" y1="390" x2="412.6" y2="390" stroke="#00b894" stroke-width="3"/>
-<text x="420.6" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">wearable5.0 as shipped</text>
-<line x1="589.8" y1="390" x2="607.8" y2="390" stroke="#f47230" stroke-width="3"/>
-<text x="615.8" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">NOOP</text>
+<text x="331.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">majcheradam/whoop-formulas</text>
+<line x1="526.6" y1="390" x2="544.6" y2="390" stroke="#00b894" stroke-width="3"/>
+<text x="552.6" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">wearable5.0 as shipped</text>
+<line x1="721.8" y1="390" x2="739.8" y2="390" stroke="#f47230" stroke-width="3"/>
+<text x="747.8" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">NOOP</text>
 </svg>

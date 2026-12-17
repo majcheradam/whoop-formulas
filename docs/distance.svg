@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="538" viewBox="0 0 820 538" role="img" aria-label="Mean error against WHOOP. Recovery: latest 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: latest 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: latest 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Day strain: latest 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Activity strain: latest 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. HR zones: latest 3.2 %, wearable5.0 refit 4.2 %, NOOP 70.3 %">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="538" viewBox="0 0 820 538" role="img" aria-label="Mean error against WHOOP. Recovery: majcheradam/whoop-formulas 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: majcheradam/whoop-formulas 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: majcheradam/whoop-formulas 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Day strain: majcheradam/whoop-formulas 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Activity strain: majcheradam/whoop-formulas 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. HR zones: majcheradam/whoop-formulas 3.2 %, wearable5.0 refit 4.2 %, NOOP 70.3 %">
 <rect width="820" height="538" rx="10" fill="#ffffff"/>
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
 <text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#191919" text-anchor="start">Mean error against WHOOP</text>
@@ -67,11 +67,11 @@
 <circle cx="328.6" cy="432.0" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="328.6" y="455.0" font-size="13" font-weight="700" fill="#191919" text-anchor="middle">3.2 %</text>
 <circle cx="31.0" cy="510.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="44.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">latest</text>
-<circle cx="177.0" cy="510.0" r="7" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
-<text x="190.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">wearable5.0, refit to the same wearer</text>
-<circle cx="447.0" cy="510.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="460.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">NOOP, unchanged</text>
-<path d="M590,503 l12,7 l-12,7 z" fill="#f47230"/>
-<text x="608.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">off the chart</text>
+<text x="44.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">majcheradam/whoop-formulas</text>
+<circle cx="247.0" cy="510.0" r="7" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="260.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">wearable5.0, refit to the same wearer</text>
+<circle cx="503.0" cy="510.0" r="7" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="516.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">NOOP, unchanged</text>
+<path d="M640,503 l12,7 l-12,7 z" fill="#f47230"/>
+<text x="658.0" y="514.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">off the chart</text>
 </svg>

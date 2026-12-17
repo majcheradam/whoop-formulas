@@ -14,7 +14,7 @@ Black dots are averages of WHOOP's real scores, from my data. Blue lines are the
 
 ## Strain: minutes at high heart rate
 
-<p align="center"><img src="strain.svg" width="820" alt="Two charts. Left: WHOOP's activity strain rises quickly with the first cardiovascular load and then flattens. Right: one minute at 90 % intensity counts 11 times a minute at 50 % in latest, about 29 times in wearable5.0 and 5 times in NOOP."></p>
+<p align="center"><img src="strain.svg" width="820" alt="Two charts. Left: WHOOP's activity strain rises quickly with the first cardiovascular load and then flattens. Right: one minute at 90 % intensity counts 11 times a minute at 50 % in whoop-formulas, about 29 times in wearable5.0 and 5 times in NOOP."></p>
 
 Intensity is the share of heart rate reserve: (heart rate − resting) / (maximum − resting).
 

@@ -13,7 +13,7 @@ The one person whose data the formulas are fitted on and measured against.
 _Avoid_: User, you (when describing results)
 
 **latest**:
-The current formulas of this repo, as a name in comparisons. Always lowercase.
+The current formulas of this repo, as a name in result tables. Always lowercase. Charts label them majcheradam/whoop-formulas.
 _Avoid_: New, ours
 
 **As shipped**:

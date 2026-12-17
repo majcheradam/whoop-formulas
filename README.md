@@ -16,10 +16,10 @@ data. It inspired me to try with mine: 660 cycles (WHOOP's days, from one sleep 
 **My devices:** WHOOP MG (WHOOP 4.0 before that) and Apple Watch Ultra 2. Heart rate comes from WHOOP during workouts and from the watch the rest of the cycle.
 
 <p align="center">
-  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: latest 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, 70.3 %.">
+  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: whoop-formulas 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, 70.3 %.">
 </p>
 
-*latest* (this repo) has the smallest average error on all six scores. Each is measured on 195 to 404 nights, cycles or workouts, and the
+**whoop-formulas** (this repo) has the smallest average error on all six scores. Each is measured on 195 to 404 nights, cycles or workouts, and the
 fitted formulas only ever saw data from before the one they predict.
 
 To be fair to both projects: NOOP has its own scores and doesn't set out to copy WHOOP's, and wearable5.0 was built on a different person's

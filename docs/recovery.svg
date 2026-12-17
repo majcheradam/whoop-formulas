@@ -64,5 +64,5 @@
 <circle cx="33.0" cy="390.0" r="5.5" fill="#191919" stroke="#ffffff" stroke-width="2"/>
 <text x="50.0" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">WHOOP's recovery, group mean (bar: middle 50 % of nights)</text>
 <line x1="450.2" y1="390" x2="468.2" y2="390" stroke="#257de0" stroke-width="3"/>
-<text x="476.2" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">latest</text>
+<text x="476.2" y="394.0" font-size="12.5" font-weight="400" fill="#191919" text-anchor="start">majcheradam/whoop-formulas</text>
 </svg>
