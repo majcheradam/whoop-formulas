@@ -3,18 +3,21 @@
     python3 score.py my-backup.noopbak            recovery, sleep performance, asleep duration, sleep need, day strain
     python3 score.py my-backup.noopbak --check    mean error of recovery and sleep performance against the WHOOP scores
                                                   you imported into NOOP
-    --hr-max 185                                  your maximum heart rate (default: 208 - 0.7 x the age set in NOOP)
+    --hr-max 185                                  your maximum heart rate (default: the one set in NOOP, else 208 - 0.7 x your age in NOOP)
 
 Inputs: heart rate, HRV, resting heart rate and sleep come from NOOP. Earlier WHOOP nights you imported only serve as history.
 Sleep consistency is not in NOOP, so every night uses the mean of your last 30 imported WHOOP nights (80 % if there are none).
-Where the cycle before is unknown, its strain counts as 9 and sleep debt as 0.
+Where the cycle before is unknown, its strain counts as 9 and sleep debt as 0. A night without HRV gets no recovery.
 """
 import argparse, json, os, sqlite3, tempfile, zipfile
-from datetime import datetime, timedelta
+from datetime import datetime
 from statistics import mean
 from formulas import K, recovery, sleep_debt, sleep_need, sleep_performance, strain
 
-SOURCE, OWN = 'my-whoop', 'my-whoop-noop'     # NOOP's ids: strap data and imported WHOOP history / what NOOP computed itself
+# NOOP's device ids: 'my-whoop' holds strap data and imported WHOOP history; a strap added again in the app gets its own 'whoop-...' id.
+# What NOOP computed itself is under the same id plus '-noop'.
+STRAP = "(deviceId = 'my-whoop' or deviceId like 'whoop-%') and deviceId not like '%-noop'"
+OWN = "(deviceId = 'my-whoop-noop' or deviceId like 'whoop-%-noop')"
 local = datetime.fromtimestamp
 
 
@@ -27,11 +30,15 @@ def read(path):
             if 'settings.json' in z.namelist(): settings = json.loads(z.read('settings.json'))
             path = z.extract('noop-backup.sqlite', tmp)
         db = sqlite3.connect(path)
-        q = lambda sql, *a: db.execute(sql, a).fetchall()
+        q = lambda sql: db.execute(sql).fetchall()
         whoop = {}
-        for day, key, value in q('select day, key, value from metricSeries where deviceId = ? order by day', SOURCE): whoop.setdefault(day, {})[key] = value
-        sleeps = q('select coalesce(startTsAdjusted, startTs), endTs, efficiency, restingHr, avgHrv from sleepSession where deviceId = ? and efficiency > 0 order by startTs', OWN)
-        hr = q('select ts / 10, avg(bpm) from hrSample where deviceId = ? group by 1 order by 1', SOURCE)      # 10-second means
+        for day, key, value in q(f"select day, key, value from metricSeries where {STRAP} order by day, deviceId = 'my-whoop'"): whoop.setdefault(day, {})[key] = value
+        found = q(f'select coalesce(startTsAdjusted, startTs), endTs, efficiency, restingHr, avgHrv from sleepSession where {OWN} and efficiency > 0')
+        sleeps = []                                            # the same sleep can be stored under two ids: keep the longest of any that overlap
+        for s in sorted(found, key=lambda s: s[0] - s[1]):
+            if all(s[1] <= k[0] or s[0] >= k[1] for k in sleeps): sleeps.append(s)
+        sleeps.sort()
+        hr = q(f'select ts / 10, avg(bpm) from hrSample where {STRAP} group by 1 order by 1')      # 10-second means
         db.close()
     return settings, whoop, sleeps, hr
 
@@ -44,12 +51,11 @@ def cycle_strain(hr, start, end, rest, hr_max):
 
 def score(whoop, sleeps, hr, hr_max):
     """One dict per night NOOP recorded, for the longest sleep that ended on that date; the other sleeps count as naps.
-    Recovery is None until 10 earlier nights have HRV."""
+    Recovery is None until 10 earlier nights have HRV, and on nights without HRV."""
     asleep = lambda s: (s[1] - s[0]) / 60 * s[2]
     nights = {}
     for s in sleeps: nights.setdefault(local(s[1]).date(), []).append(s)
     main = [max(v, key=asleep) for _, v in sorted(nights.items())]
-    main = [s for s in main if s[4] and s[3]]
     if not main: return []
     first = str(local(main[0][1]).date()); past = [v for d, v in whoop.items() if d < first]
     hrv, rhr = [v['hrv'] for v in past if v.get('hrv')], [v['rhr'] for v in past if v.get('rhr')]
@@ -62,10 +68,12 @@ def score(whoop, sleeps, hr, hr_max):
         nap = sum(asleep(n) for n in sleeps if near and prev['end'] <= n[0] < s[0])
         need = sleep_need(local(s[0]).date(), prev['strain'] if near and prev['strain'] else 9, sleep_debt(prev['need'], prev['asleep'], prev['sleep']) if near else 0, nap)
         sp = sleep_performance(asleep(s), need, consistency, s[2] * 100)
-        rest = mean(rhr[-28:]) if rhr else s[3]
-        prev = dict(day=local(s[1]).date(), end=s[1], asleep=asleep(s), need=need, sleep=sp, recovery=recovery(s[4], sp, hrv, consistency) if len(hrv) >= 10 else None,
-                    strain=cycle_strain(hr, s[0], end, rest, hr_max) if end - s[0] < 36 * 3600 else None, open=i + 1 == len(main))
-        out.append(prev); hrv.append(s[4]); rhr.append(s[3])
+        rest = mean(rhr[-28:]) if rhr else s[3]                # None when no night so far has a resting heart rate
+        prev = dict(day=local(s[1]).date(), end=s[1], asleep=asleep(s), need=need, sleep=sp, recovery=recovery(s[4], sp, hrv, consistency) if s[4] and len(hrv) >= 10 else None,
+                    strain=cycle_strain(hr, s[0], end, rest, hr_max) if rest and end - s[0] < 36 * 3600 else None, open=i + 1 == len(main))
+        out.append(prev)
+        if s[4]: hrv.append(s[4])
+        if s[3]: rhr.append(s[3])
     return out
 
 
@@ -76,8 +84,8 @@ def check(whoop):
     for day, v in whoop.items():
         if not v.get('hrv'): continue
         if day < '2025-05-05': hrv.append(v['hrv']); continue      # WHOOP scored sleep differently before this date
-        need, cons, sp = v.get('sleep_need_min'), v.get('sleep_consistency'), v.get('sleep_performance')
-        if sp and need: slp.append(abs(sleep_performance(v['sleep_total_min'], need, cons, v['sleep_efficiency']) - sp))
+        need, cons, sp, asleep, eff = (v.get(k) for k in ('sleep_need_min', 'sleep_consistency', 'sleep_performance', 'sleep_total_min', 'sleep_efficiency'))
+        if sp and need and asleep and eff: slp.append(abs(sleep_performance(asleep, need, cons, eff) - sp))
         if sp and v.get('recovery') and len(hrv) >= 30: rec.append(abs(recovery(v['hrv'], sp, hrv, cons) - v['recovery']))
         hrv.append(v['hrv'])
     return [(n, len(e), mean(e)) for n, e in (('Recovery', rec), ('Sleep performance', slp)) if e]
@@ -87,8 +95,9 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description='Recovery, sleep performance, sleep need and day strain from a NOOP backup.')
     p.add_argument('backup'); p.add_argument('--check', action='store_true'); p.add_argument('--hr-max', type=float)
     a = p.parse_args()
-    if not os.path.exists(a.backup): p.error(f'no such file: {a.backup}')
-    settings, whoop, sleeps, hr = read(a.backup)
+    if not os.path.isfile(a.backup): p.error(f'no such file: {a.backup}')
+    try: settings, whoop, sleeps, hr = read(a.backup)
+    except (sqlite3.DatabaseError, KeyError, ValueError, zipfile.BadZipFile): p.error(f'{a.backup} is not a NOOP backup this script can read')
     if a.check:
         rows = check(whoop)
         if not rows: raise SystemExit('No WHOOP scores in this backup. Import your WHOOP export into NOOP first, then back up again.')
@@ -96,7 +105,7 @@ if __name__ == '__main__':
         for name, n, e in rows: print(f'  {name:18s} {e:4.1f}   ({n} nights)')
         raise SystemExit
     age = settings.get('profile.age')
-    hr_max = a.hr_max or (208 - .7 * age if age else K['strain']['hr_max'])
+    hr_max = a.hr_max or settings.get('profile.hrMax') or (208 - .7 * age if age else K['strain']['hr_max'])
     days = score(whoop, sleeps, hr, hr_max)
     if not days: raise SystemExit('NOOP has not recorded a full night in this backup yet.')
     hm = lambda m: f'{int(m // 60)}h{int(m % 60):02d}'

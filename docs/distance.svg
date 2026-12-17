@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="588" viewBox="0 0 820 588" role="img" aria-label="Mean error against WHOOP, which is the zero line. Recovery: majcheradam/whoop-formulas 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: majcheradam/whoop-formulas 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: majcheradam/whoop-formulas 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Sleep debt: majcheradam/whoop-formulas 1.6 %, wearable5.0 refit 2.4 %, NOOP 30.5 %. Day strain: majcheradam/whoop-formulas 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Activity strain: majcheradam/whoop-formulas 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. HR zones: majcheradam/whoop-formulas 3.2 %, wearable5.0 refit 4.2 %, NOOP 70.3 %">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="588" viewBox="0 0 820 588" role="img" aria-label="Mean error against WHOOP, which is the zero line. Recovery: majcheradam/whoop-formulas 4.3 %, wearable5.0 refit 9.8 %, NOOP 13.2 %. Sleep performance: majcheradam/whoop-formulas 1.6 %, wearable5.0 refit 2.1 %, NOOP 9.1 %. Sleep need: majcheradam/whoop-formulas 0.6 %, wearable5.0 refit 1.1 %, NOOP 26.1 %. Sleep debt: majcheradam/whoop-formulas 1.6 %, wearable5.0 refit 2.4 %, NOOP 30.5 %. Day strain: majcheradam/whoop-formulas 5.3 %, wearable5.0 refit 6.8 %, NOOP 22.5 %. Activity strain: majcheradam/whoop-formulas 1.1 %, wearable5.0 refit 1.9 %, NOOP 8.7 %. HR zones: majcheradam/whoop-formulas 3.2 %, wearable5.0 refit 4.2 %, NOOP not comparable">
 <rect width="820" height="588" rx="10" fill="#ffffff"/>
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}</style>
 <text x="24.0" y="36.0" font-size="20" font-weight="600" fill="#1f2328" text-anchor="start">How far each score lands from WHOOP</text>
-<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">WHOOP is the zero line. Mean error on the same nights, cycles and workouts, as % of each score's scale.</text>
+<text x="24.0" y="59.0" font-size="13" font-weight="400" fill="#59636e" text-anchor="start">Mean error, as % of each score's scale. wearable5.0 is shown with its constants refitted to the same wearer.</text>
 <line x1="230.0" y1="90" x2="230.0" y2="504" stroke="#e6e8eb"/>
 <text x="230.0" y="522.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="middle">0 %</text>
 <line x1="406.7" y1="90" x2="406.7" y2="504" stroke="#e6e8eb"/>
@@ -64,12 +64,10 @@
 <text x="236.0" y="400.0" font-size="12.5" font-weight="600" fill="#0969da" text-anchor="start">whoop-formulas 1.1 % (0.23)</text>
 <text x="24.0" y="468.0" font-size="14" font-weight="600" fill="#1f2328" text-anchor="start">HR zones</text>
 <text x="24.0" y="485.0" font-size="11.5" font-weight="400" fill="#59636e" text-anchor="start">of workout time in another zone</text>
-<line x1="230" y1="470" x2="760.0" y2="470" stroke="#cf222e" stroke-width="2" stroke-opacity="0.35"/>
-<circle cx="760.0" cy="470.0" r="7" fill="#cf222e" stroke="#ffffff" stroke-width="2"/>
+<line x1="230" y1="470" x2="378.4" y2="470" stroke="#1a7f37" stroke-width="2" stroke-opacity="0.35"/>
 <circle cx="378.4" cy="470.0" r="7" fill="#1a7f37" stroke="#ffffff" stroke-width="2"/>
 <circle cx="343.1" cy="470.0" r="7" fill="#0969da" stroke="#ffffff" stroke-width="2"/>
-<path d="M769,464 l9,6 l-9,6 z" fill="#cf222e"/>
-<text x="750.0" y="458.0" font-size="12.5" font-weight="600" fill="#cf222e" text-anchor="end">NOOP 70.3 %</text>
+<text x="750.0" y="474.0" font-size="12" font-weight="400" fill="#59636e" text-anchor="end">NOOP defines its zones differently</text>
 <text x="343.1" y="458.0" font-size="12.5" font-weight="600" fill="#0969da" text-anchor="middle">whoop-formulas 3.2 %</text>
 <line x1="230" y1="84" x2="230" y2="504" stroke="#1f2328" stroke-width="3"/>
 <text x="230.0" y="78.0" font-size="12" font-weight="600" fill="#1f2328" text-anchor="middle">WHOOP</text>

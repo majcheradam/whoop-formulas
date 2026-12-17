@@ -16,13 +16,15 @@ data. It inspired me to try with mine: 660 cycles (WHOOP's days, from one sleep 
 **My devices:** WHOOP MG (WHOOP 4.0 before that) and Apple Watch Ultra 2. Heart rate comes from WHOOP during workouts and from the watch the rest of the cycle.
 
 <p align="center">
-  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: whoop-formulas 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Sleep debt: 1.6 %, 2.4 %, 30.5 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, 70.3 %.">
+  <img src="docs/distance.svg" width="820" alt="Mean error against WHOOP, as a percentage of each scale. Recovery: whoop-formulas 4.3 %, wearable5.0 9.8 %, NOOP 13.2 %. Sleep performance: 1.6 %, 2.1 %, 9.1 %. Sleep need: 0.6 %, 1.1 %, 26.1 %. Sleep debt: 1.6 %, 2.4 %, 30.5 %. Day strain: 5.3 %, 6.8 %, 22.5 %. Activity strain: 1.1 %, 1.9 %, 8.7 %. HR zones: 3.2 %, 4.2 %, NOOP not comparable.">
 </p>
 
 **whoop-formulas** (this repo) has the smallest average error on all seven scores. Each is measured on 195 to 404 nights, cycles or workouts, and the
-fitted formulas only ever saw data from before the one they predict.
+formulas are fitted only on data from before the one they predict. One exception: the correction for gaps in Apple Watch heart rate, used in day strain, comes from
+later strap data (without it the error is 6.0 % instead of 5.3 %). I also chose the shape of the formulas while looking at this same data, so the real margins may be a bit smaller.
 
-To be fair to both projects: NOOP has its own scores and doesn't set out to copy WHOOP's, and wearable5.0 was built on a different person's
+To be fair to both projects: NOOP has its own scores and doesn't set out to copy WHOOP's. Its HR zones are a share of maximum heart rate, not of heart rate reserve
+like WHOOP's, so they are left out. And wearable5.0 was built on a different person's
 data, so the chart shows it with its constants refitted to mine.
 
 ## The formulas
@@ -110,7 +112,7 @@ For every night NOOP recorded, you get recovery, sleep performance, asleep durat
 else, and your data stays on your computer.
 
 - Recovery appears once you have 10 earlier nights with HRV. Imported WHOOP nights count.
-- Maximum heart rate is estimated as 208 − 0.7 × your age in NOOP. If you know yours, add `--hr-max 185`.
+- Maximum heart rate is the one you set in NOOP, or else 208 − 0.7 × your age in NOOP. To use another, add `--hr-max 185`.
 - NOOP doesn't have WHOOP's sleep consistency, so the script uses the average of your last 30 imported WHOOP nights, or 80 % without any.
 
 **Want to see the error on your own data?** Import your WHOOP export into NOOP, back up again, and add `--check`. It prints the average error
@@ -145,4 +147,4 @@ Your files will only be used to test and improve these formulas, and won't be pu
 - [formulas.py](formulas.py): the formulas as Python functions, with every input and unit described
 - [score.py](score.py): scores a NOOP backup
 
-<sub>Independent research. Not affiliated with WHOOP. Not a medical device and not medical advice.</sub>
+<sub>[MIT license](LICENSE). Independent research. Not affiliated with WHOOP. Not a medical device and not medical advice.</sub>

@@ -40,7 +40,7 @@
 | HR zones | latest: 40/60/70/80/90 % of reserve, rest = 28-night mean | 195 | 3.25 % | 3.2 % | 77 % (±5) | +3.25 |
 | HR zones | wearable5.0 ZR-1 refit | 195 | 4.25 % | 4.2 % | 70 % (±5) | +4.25 |
 | HR zones | wearable5.0 ZR-1 as shipped (rest 57, max 189) | 195 | 16.07 % | 16.1 % | 10 % (±5) | +16.07 |
-| HR zones | NOOP | 195 | 70.32 % | 70.3 % | 0 % (±5) | +70.32 |
+| HR zones | NOOP (zones are % of maximum HR, so not comparable) | 195 | 70.32 % | 70.3 % | 0 % (±5) | +70.32 |
 
 Paired bootstrap, 95 % interval of (error of the other formula − error of latest); above 0 means latest is closer:
 
@@ -72,4 +72,4 @@ Paired bootstrap, 95 % interval of (error of the other formula − error of late
 - Activity strain vs NOOP Effort: +1.36 to +1.85
 - HR zones vs wearable5.0 ZR-1 as shipped (rest 57, max 189): +10.60 to +14.79
 - HR zones vs wearable5.0 ZR-1 refit: +0.17 to +1.70
-- HR zones vs NOOP: +63.04 to +70.71
+- HR zones vs NOOP (zones are % of maximum HR, so not comparable): +63.04 to +70.71

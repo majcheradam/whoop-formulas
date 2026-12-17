@@ -1,7 +1,8 @@
 """Error against WHOOP's own scores for three sets of formulas: this repo's ("latest"), wearable5.0's and NOOP's.
 
 Within each score, all three are measured on the same nights, cycles or workouts. Everything fitted is walk-forward: fitted only on
-data before what it predicts, and refitted every 14 nights, cycles or workouts. "As shipped" means wearable5.0's published constants.
+data before what it predicts, and refitted every 14 nights, cycles or workouts. One exception: the Apple Watch gap correction in day strain
+(watch_gaps.json) was learned from later strap heart rate, without any WHOOP score. "As shipped" means wearable5.0's published constants.
 wearable5.0's sleep performance also subtracts 0.0862 points per high-stress minute; the WHOOP export has no such minutes, so it is left out.
 NOOP runs unchanged through wearable5.0's harness (re/noop_scores); point NOOP_SCORES at the built binary.
     NOOP_SCORES=<.../re/noop_scores/.build/release/noop-scores> python evaluate.py
@@ -197,7 +198,7 @@ if binary:
     add('Sleep debt', 'NOOP', (at(owed, m.onset) - y_debt)[S0:], 15, DS_, ' min')
     add('Sleep performance', 'NOOP Rest', (at(q['rest'], m.onset) - y_sp)[S0:], 2, 100)
     wz = run(workouts=[dict(hr=[[int(6 * j), int(round(v))] for j, v in enumerate(wk.hr[i])], maxHR=wk.mx[i]) for i in wi])['zones']
-    add('HR zones', 'NOOP', [zerr(np.array(z) / sum(z) * 100, Zc[i]) for z, i in zip(wz, wi)], 5, 100, ' %')
+    add('HR zones', 'NOOP (zones are % of maximum HR, so not comparable)', [zerr(np.array(z) / sum(z) * 100, Zc[i]) for z, i in zip(wz, wi)], 5, 100, ' %')
     cyc = lambda hr, g, rest, mx: dict(hr=[[int(g * j), int(round(float(v)))] for j, v in enumerate(hr) if not np.isnan(v)], restingHR=float(rest), maxHR=float(mx))
     e = [np.nan if v is None else v * .21 for v in run(cycles=[cyc(wk.hr[i].astype(float), 6, wk.rest28[i], wk.mx[i]) for i in range(len(wk))])['effort']]
     add('Activity strain', 'NOOP Effort', (np.array(e) - yw)[W0:], .3, 21)

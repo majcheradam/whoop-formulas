@@ -1,16 +1,28 @@
 # Changelog
 
-Mean error against WHOOP's own scores, on one wearer. Walk-forward: every prediction comes from a formula fitted only on earlier data.
+Mean error against WHOOP's own scores, on one wearer. Walk-forward: every prediction comes from a formula fitted only on earlier data
+(except the Apple Watch gap correction, see 26.1217.1).
 [results.md](results.md) has every variant. Versions are `YY.MDD.n`: year, month and day, number of the release that day.
 
-| Score | 26.1216.1 (first) | 26.1217.6 (now) | Error reduced by | wearable5.0 refit to the wearer |
+| Score | 26.1216.1 (first) | 26.1217.7 (now) | Error reduced by | wearable5.0 refit to the wearer |
 |---|---:|---:|---:|---:|
 | Recovery (points of 100) | 5.38 | **4.34** | 19 % | 9.76 |
 | Sleep performance (points of 100) | 1.88 | **1.58** | 16 % | 2.13 |
 | Sleep need (minutes) | 6.5 | **3.2** | 50 % | 5.5 |
+| Sleep debt (minutes) | not measured | **2.0** | – | 3.1 |
 | Day strain, heart rate only (points of 21) | 1.23 | **1.10** | 10 % | 1.43 |
 | Activity strain (points of 21) | 0.23 | **0.23** | – | 0.39 |
 | HR zones (share of time in the wrong zone) | 3.2 % | **3.2 %** | – | 4.2 % |
+
+## 26.1217.7: fixes from a review
+
+- `score.py` finds nights and heart rate of a strap that was added again in NOOP (it has its own device id).
+- `score.py` no longer counts a night without HRV as a nap, which could make the next sleep need far too low. Such a night now shows no recovery.
+- `score.py` uses the maximum heart rate set in NOOP, skips incomplete nights in `--check` and explains when a file is not a NOOP backup.
+- NOOP's HR zones are no longer compared: they are a share of maximum heart rate, WHOOP's of heart rate reserve.
+- README and methods say that the Apple Watch gap correction was learned from later data, and that the chart shows wearable5.0 refitted.
+- Added the MIT license.
+- The formulas, constant values and errors are unchanged.
 
 ## 26.1217.6: sleep debt measured on its own
 
@@ -42,7 +54,7 @@ Mean error against WHOOP's own scores, on one wearer. Walk-forward: every predic
 ## 26.1217.1: Apple Watch gap correction
 
 - Day strain 1.23 → 1.10. Per-second strap heart rate from a NOOP backup showed what the watch misses between readings
-  (`watch_gaps.py`); that is now added back.
+  (`watch_gaps.py`); that is now added back. That strap data is from December 2026, after the days scored, and contains no WHOOP score.
 - The strain curve is now fitted on workouts only and never sees a day strain.
 
 ## 26.1216.3: four new recovery terms

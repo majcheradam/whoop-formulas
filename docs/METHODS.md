@@ -18,9 +18,12 @@ need, WHOOP's maximum of 127.8 min for sleep debt (WHOOP charged none on 56 % of
 | Day strain, heart rate only | **5.3 %** (1.10) | 7.0 % (1.48) | 6.8 % (1.43) | 22.5 % (4.72) | 227 |
 | Day strain, also using WHOOP's average HR and HR zones | **4.2 %** (0.89) | | | | 227 |
 | Activity strain (WHOOP's own HR) | **1.1 %** (0.23) | 5.3 % (1.11) | 1.9 % (0.39) | 8.7 % (1.83) | 195 |
-| HR zones (time in another zone) | **3.2 %** | 16.1 % | 4.2 % | 70.3 % | 195 |
+| HR zones (time in another zone) | **3.2 %** | 16.1 % | 4.2 % | not comparable | 195 |
 
-Every fitted number is walk-forward: fitted only on data before what it predicts, and refitted every 14 nights, cycles or workouts. Recovery uses each
+Every fitted number is walk-forward: fitted only on data before what it predicts, and refitted every 14 nights, cycles or workouts. The one exception is the Apple Watch gap
+correction in day strain: it was learned from strap heart rate of December 2026, after the cycles it is scored on, though without any WHOOP score. Without it the error is 6.0 % (1.25).
+NOOP's HR zones are a share of maximum heart rate and WHOOP's of heart rate reserve, so the two are not comparable (70.3 % of workout time lands in another zone).
+NOOP gave no activity strain for 5 of the 195 workouts, so its 8.7 % is over 190. Recovery uses each
 formula's own sleep score, and sleep performance uses its own sleep need. wearable5.0's sleep performance also subtracts 0.0862 points per high-stress
 minute; the WHOOP export has no such minutes, so that term is left out here. [results.md](../results.md) has every variant, bias and
 bootstrap intervals. These numbers cannot be put next to the table in wearable5.0's README: that is another wearer, 27 to 31 nights, and
@@ -75,11 +78,12 @@ on average, but those are activities only; on the wearer's whole cycles the loss
 ## Scoring from a NOOP backup
 
 `score.py` needs only a `.noopbak` file: per-second heart rate, NOOP's nightly HRV and sleep, and (if imported) the WHOOP history as baseline.
-It differs from the evaluation above in five ways:
+It differs from the evaluation above in six ways:
 
 - HRV, sleep and resting heart rate of new nights are NOOP's, not WHOOP's. There is no night yet with both, so the error this adds is unknown.
 - NOOP has no WHOOP-style sleep consistency, so the average of the last 30 imported nights is used (80 if there are none).
-- Maximum heart rate is 208 − 0.7 × the age set in NOOP, unless `--hr-max` is given.
+- Maximum heart rate is the one set in NOOP, or else 208 − 0.7 × the age set in NOOP, unless `--hr-max` is given.
+- NOOP does not say which sleep is the main one, so the longest sleep ending on a date counts as the main sleep and the others as naps.
 - `--check` uses the final constants. For the wearer they were fitted on, that is in-sample, so it is not a fair test.
 - When the cycle before is unknown, its strain counts as 9 and sleep debt as 0.
 
